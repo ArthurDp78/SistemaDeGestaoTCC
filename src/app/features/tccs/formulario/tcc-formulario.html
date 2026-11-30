@@ -1,0 +1,221 @@
+<app-page-header
+  [titulo]="editando() ? 'Editar TCC' : 'Novo TCC'"
+  [subtitulo]="
+    editando()
+      ? 'Atualize os dados do trabalho ou substitua o PDF.'
+      : 'Preencha os dados do trabalho e anexe o PDF.'
+  "
+>
+  <a class="btn" [routerLink]="editando() ? ['/tccs', id()] : ['/tccs']">Cancelar</a>
+</app-page-header>
+
+<app-estado-lista [carregando]="carregando()" [erro]="erroCarga()">
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate class="formulario">
+    <section class="card secao">
+      <h2>Dados do trabalho</h2>
+
+      <div class="field">
+        <label for="f-titulo">Título *</label>
+        <input
+          id="f-titulo"
+          class="input"
+          type="text"
+          formControlName="titulo"
+          maxlength="255"
+          [class.invalid]="invalido('titulo')"
+          [attr.aria-invalid]="invalido('titulo')"
+        />
+        @if (invalido('titulo')) {
+          <span class="error">Informe o título (até 255 caracteres).</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="f-resumo">Resumo *</label>
+        <textarea
+          id="f-resumo"
+          class="textarea"
+          formControlName="resumo"
+          rows="6"
+          [class.invalid]="invalido('resumo')"
+          [attr.aria-invalid]="invalido('resumo')"
+        ></textarea>
+        @if (invalido('resumo')) {
+          <span class="error">Informe o resumo do trabalho.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="f-palavras">Palavras-chave *</label>
+        <input
+          id="f-palavras"
+          class="input"
+          type="text"
+          formControlName="palavras_chave"
+          maxlength="255"
+          [class.invalid]="invalido('palavras_chave')"
+          [attr.aria-invalid]="invalido('palavras_chave')"
+        />
+        <span class="hint">Separe as palavras-chave por vírgula.</span>
+        @if (invalido('palavras_chave')) {
+          <span class="error">Informe ao menos uma palavra-chave.</span>
+        }
+      </div>
+
+      <div class="linha">
+        <div class="field">
+          <label for="f-tipo">Tipo *</label>
+          <select
+            id="f-tipo"
+            class="select"
+            formControlName="tipo"
+            [class.invalid]="invalido('tipo')"
+          >
+            <option [ngValue]="null" disabled>Selecione…</option>
+            @for (o of tipoOpcoes; track o.valor) {
+              <option [ngValue]="o.valor">{{ o.rotulo }}</option>
+            }
+          </select>
+          @if (invalido('tipo')) {
+            <span class="error">Selecione o tipo.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="f-idioma">Idioma *</label>
+          <select id="f-idioma" class="select" formControlName="idioma">
+            @for (o of idiomaOpcoes; track o.valor) {
+              <option [ngValue]="o.valor">{{ o.rotulo }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-semestre">Semestre da defesa</label>
+          <select id="f-semestre" class="select" formControlName="semestre_letivo_defesa">
+            <option [ngValue]="null">Não definido</option>
+            @for (o of semestreOpcoes; track o.valor) {
+              <option [ngValue]="o.valor">{{ o.rotulo }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card secao">
+      <h2>Aluno e banca</h2>
+
+      <div class="field">
+        <label for="f-aluno">Aluno *</label>
+        <select
+          id="f-aluno"
+          class="select"
+          formControlName="aluno"
+          [class.invalid]="invalido('aluno')"
+        >
+          <option [ngValue]="null" disabled>Selecione…</option>
+          @for (a of refs()?.alunos; track a.id) {
+            <option [ngValue]="a.id">{{ a.nome }} — {{ a.matricula }}</option>
+          }
+        </select>
+        @if (invalido('aluno')) {
+          <span class="error">Selecione o aluno.</span>
+        }
+      </div>
+
+      <div class="linha">
+        @for (c of camposProfessor; track c.campo) {
+          <div class="field">
+            <label [for]="'f-' + c.campo">{{ c.rotulo }}{{ c.obrigatorio ? ' *' : '' }}</label>
+            <select
+              [id]="'f-' + c.campo"
+              class="select"
+              [formControlName]="c.campo"
+              [class.invalid]="invalido(c.campo)"
+            >
+              <option [ngValue]="null" [disabled]="c.obrigatorio">
+                {{ c.obrigatorio ? 'Selecione…' : 'Nenhum' }}
+              </option>
+              @for (p of refs()?.professores; track p.id) {
+                <option [ngValue]="p.id">{{ p.nome }}</option>
+              }
+            </select>
+            @if (invalido(c.campo)) {
+              <span class="error">Selecione o professor.</span>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="card secao">
+      <h2>Arquivo PDF</h2>
+
+      @if (editando() && arquivoAtual() && !arquivo()) {
+        <p class="muted">
+          Arquivo atual:
+          <a [href]="arquivoAtual()" target="_blank" rel="noopener">abrir PDF</a>. Envie outro
+          arquivo abaixo para substituí-lo.
+        </p>
+      }
+
+      <label
+        class="dropzone"
+        [class.dropzone--ativo]="arrastando()"
+        (dragover)="aoArrastar($event)"
+        (dragleave)="arrastando.set(false)"
+        (drop)="aoSoltar($event)"
+      >
+        <input
+          type="file"
+          class="sr-only"
+          accept="application/pdf,.pdf"
+          (change)="aoEscolherArquivo($event)"
+        />
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12" />
+        </svg>
+        <strong>Clique para escolher ou arraste o PDF aqui</strong>
+        <span class="muted">Somente arquivos .pdf, até 20 MB</span>
+      </label>
+
+      @if (arquivo(); as a) {
+        <div class="arquivo-escolhido">
+          <span>
+            <strong>{{ a.name }}</strong>
+            <small class="muted">{{ tamanho(a) }}</small>
+          </span>
+          <button type="button" class="btn btn--sm btn--danger" (click)="removerArquivo()">
+            Remover
+          </button>
+        </div>
+      }
+      @if (erroArquivo()) {
+        <p class="error" role="alert">{{ erroArquivo() }}</p>
+      }
+    </section>
+
+    <section class="card secao">
+      <h2>Situação</h2>
+      <div class="field status-campo">
+        <label for="f-status">Status</label>
+        <select id="f-status" class="select" formControlName="status">
+          @for (o of statusOpcoes; track o.valor) {
+            <option [ngValue]="o.valor">{{ o.rotulo }}</option>
+          }
+        </select>
+      </div>
+    </section>
+
+    @if (erroEnvio()) {
+      <div class="alert alert--error" role="alert">{{ erroEnvio() }}</div>
+    }
+
+    <div class="rodape">
+      <a class="btn" [routerLink]="editando() ? ['/tccs', id()] : ['/tccs']">Cancelar</a>
+      <button type="submit" class="btn btn--primary" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando…' : editando() ? 'Salvar alterações' : 'Cadastrar TCC' }}
+      </button>
+    </div>
+  </form>
+</app-estado-lista>

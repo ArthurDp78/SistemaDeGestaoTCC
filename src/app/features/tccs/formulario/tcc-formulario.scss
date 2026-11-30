@@ -1,0 +1,77 @@
+.formulario {
+  display: grid;
+  gap: 20px;
+  max-width: 920px;
+}
+
+.secao {
+  display: grid;
+  gap: 16px;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.status-campo {
+  max-width: 320px;
+}
+
+.dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+
+  svg {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover,
+  &:focus-within,
+  &--ativo {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+}
+
+.arquivo-escolhido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  small {
+    display: block;
+  }
+}
+
+.error {
+  font-size: 0.85rem;
+  color: var(--danger);
+}
+
+.rodape {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
