@@ -1,0 +1,99 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { environment } from '../../../environments/environment';
+import { TccPayload } from '../models/tcc.model';
+import { TccService, montarFormData } from './tcc.service';
+
+const PAYLOAD: TccPayload = {
+  titulo: 'Um título',
+  resumo: 'Um resumo',
+  palavras_chave: 'a, b',
+  tipo: 'ARTIGO',
+  idioma: 'PT',
+  aluno: 1,
+  orientador: 2,
+  coorientador: null,
+  presidente: 2,
+  primeiro_membro: 3,
+  segundo_membro: 4,
+  semestre_letivo_defesa: null,
+  status: '0',
+};
+
+describe('montarFormData', () => {
+  it('serializa os campos e envia nulos como texto vazio', () => {
+    const form = montarFormData(PAYLOAD);
+    expect(form.get('titulo')).toBe('Um título');
+    expect(form.get('aluno')).toBe('1');
+    expect(form.get('coorientador')).toBe('');
+    expect(form.get('semestre_letivo_defesa')).toBe('');
+    expect(form.has('arquivo')).toBe(false);
+  });
+
+  it('anexa o PDF no campo "arquivo"', () => {
+    const pdf = new File(['%PDF'], 'tcc.pdf', { type: 'application/pdf' });
+    const form = montarFormData(PAYLOAD, pdf);
+    expect((form.get('arquivo') as File).name).toBe('tcc.pdf');
+  });
+});
+
+describe('TccService', () => {
+  let service: TccService;
+  let http: HttpTestingController;
+  const base = `${environment.apiUrl}/tccs`;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(TccService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('lista sem parâmetro de busca quando o termo está vazio', () => {
+    service.listar('   ').subscribe();
+    const req = http.expectOne(`${base}/`);
+    expect(req.request.params.has('search')).toBe(false);
+    req.flush([]);
+  });
+
+  it('envia o termo de busca em ?search=', () => {
+    service.listar('machine').subscribe();
+    const req = http.expectOne((r) => r.url === `${base}/`);
+    expect(req.request.params.get('search')).toBe('machine');
+    req.flush([]);
+  });
+
+  it('aceita resposta paginada ({ results })', () => {
+    let recebido: unknown[] = [];
+    service.listar().subscribe((l) => (recebido = l));
+    http.expectOne(`${base}/`).flush({ count: 1, results: [{ id: 1 }] });
+    expect(recebido).toEqual([{ id: 1 }]);
+  });
+
+  it('cria o TCC com multipart/form-data', () => {
+    service.criar(PAYLOAD).subscribe();
+    const req = http.expectOne(`${base}/`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toBeInstanceOf(FormData);
+    req.flush({});
+  });
+
+  it('altera o status com PATCH parcial', () => {
+    service.alterarStatus(7, '2').subscribe();
+    const req = http.expectOne(`${base}/7/`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ status: '2' });
+    req.flush({});
+  });
+
+  it('consulta o endpoint de estatísticas', () => {
+    service.estatisticas().subscribe();
+    const req = http.expectOne(`${base}/estatisticas/`);
+    expect(req.request.method).toBe('GET');
+    req.flush({});
+  });
+});
