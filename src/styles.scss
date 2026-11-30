@@ -1,1 +1,351 @@
-/* You can add global styles to this file, and also import other style files */
+/* ==========================================================================
+   Tema global — Sistema de Gestão de TCCs
+   Tokens de design, reset e classes de UI compartilhadas (btn, card, field…).
+   ========================================================================== */
+
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f8f9fd;
+  --border: #e3e7f1;
+  --text: #1b2236;
+  --text-muted: #5d6783;
+
+  --primary: #3b4fd8;
+  --primary-hover: #2f40b8;
+  --primary-contrast: #ffffff;
+  --primary-soft: #e8ebff;
+
+  --success: #16794a;
+  --success-soft: #dcf5e8;
+  --warning: #96600a;
+  --warning-soft: #fdeed0;
+  --info: #1a62a8;
+  --info-soft: #dcecfb;
+  --danger: #b4232f;
+  --danger-soft: #fde2e4;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgb(20 28 60 / 6%), 0 4px 16px rgb(20 28 60 / 5%);
+  --focus: 0 0 0 3px rgb(59 79 216 / 30%);
+  --sidebar-w: 248px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1424;
+    --surface: #171d33;
+    --surface-2: #1c2340;
+    --border: #2a3354;
+    --text: #e8ecf8;
+    --text-muted: #9aa5c6;
+
+    --primary: #7b8cff;
+    --primary-hover: #95a2ff;
+    --primary-contrast: #0f1424;
+    --primary-soft: #252d57;
+
+    --success: #5fd29a;
+    --success-soft: #153a2a;
+    --warning: #f1c36a;
+    --warning-soft: #3d2f12;
+    --info: #7bb8f2;
+    --info-soft: #14304d;
+    --danger: #ff8b94;
+    --danger-soft: #4a1b21;
+
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
+    --focus: 0 0 0 3px rgb(123 140 255 / 40%);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: var(--radius-sm);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Cartões ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.05s;
+
+  &:hover {
+    background: var(--surface-2);
+    border-color: var(--primary);
+    text-decoration: none;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-contrast);
+
+    &:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+  }
+
+  &--danger {
+    color: var(--danger);
+
+    &:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+  }
+
+  &--sm {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 0.85rem;
+  }
+}
+
+/* ---------- Formulários ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  > label,
+  > .label {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .error {
+    font-size: 0.8rem;
+    color: var(--danger);
+  }
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+
+  &:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--focus);
+  }
+
+  &.invalid {
+    border-color: var(--danger);
+  }
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* ---------- Tabelas ---------- */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background: var(--surface-2);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--primary-soft);
+  color: var(--primary);
+
+  &--0 {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+
+  &--1 {
+    background: var(--info-soft);
+    color: var(--info);
+  }
+
+  &--2 {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  &--3 {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+/* ---------- Avisos ---------- */
+.alert {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+
+  &--error {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  &--success {
+    background: var(--success-soft);
+    color: var(--success);
+    border-color: var(--success);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
