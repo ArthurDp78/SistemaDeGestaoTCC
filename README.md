@@ -1,40 +1,44 @@
-# Sistema de Gestão de TCCs — Front-end
+# Sistema de Gestão de TCCs
 
-Front-end em **Angular** do Sistema de Gestão de Trabalhos de Conclusão de Curso (TCC), desenvolvido para o
-trabalho prático de **GAC116 – Programação Web** (Implementação Front-end com Tecnologia Livre).
+Sistema web para gerenciar Trabalhos de Conclusão de Curso (TCC), desenvolvido para o trabalho prático de
+**GAC116 – Programação Web** (Implementação Front-end com Tecnologia Livre).
 
-O aplicativo consome a API REST (Django REST Framework) disponível em
-[ufla-prog-web/projeto-gestao-tccs](https://github.com/ufla-prog-web/projeto-gestao-tccs). O backend **não foi
-alterado**.
+O repositório reúne as duas partes do sistema:
+
+| Pasta | O que é |
+| --- | --- |
+| [`frontend/`](frontend) | Aplicação **Angular** (este é o trabalho do grupo) |
+| [`backend/`](backend) | API REST em Django REST Framework, fornecida pela disciplina — cópia **sem alterações** de [ufla-prog-web/projeto-gestao-tccs](https://github.com/ufla-prog-web/projeto-gestao-tccs) (commit `d4d81fb`) |
 
 ## Funcionalidades
 
 | Requisito do trabalho | Onde está |
 | --- | --- |
-| Listagem e busca de **TCCs** | `/tccs` — busca por título/resumo (servidor), filtros de status e tipo, paginação |
-| Listagem e busca de **Alunos, Professores, Cursos, Departamentos e Unidades Acadêmicas** | `/alunos`, `/professores`, `/cursos`, `/departamentos`, `/unidades-academicas` |
-| **Cadastro de TCCs** | `/tccs/novo` — formulário reativo com validação (edição em `/tccs/:id/editar`) |
-| **Alteração de status** | Seletor de status na listagem e na página de detalhes (`PATCH`) |
-| **Upload de PDF** | Campo de arquivo com arrastar-e-soltar, validação de tipo/tamanho e envio `multipart/form-data`; link "Abrir PDF" na listagem e "Visualizar/Baixar" nos detalhes |
-| **Dashboard de estatísticas** | `/dashboard` — indicadores e gráficos (rosca e barras) a partir de `/api/tccs/estatisticas/` |
+| Listagem e busca de **TCCs** | `/tccs` — busca por título/resumo, chips de status com contagem, filtro por tipo, ordenação e paginação; os filtros ficam na URL (link compartilhável) |
+| Listagem e busca de **Alunos, Professores, Cursos, Departamentos e Unidades Acadêmicas** | `/alunos`, `/professores`, `/cursos`, `/departamentos`, `/unidades-academicas` — com links para os TCCs de cada aluno/orientador |
+| **Cadastro de TCCs** | `/tccs/novo` — formulário com validação e seleção com busca para aluno e professores (edição em `/tccs/:id/editar`) |
+| **Alteração de status** | Seletor de status na listagem e nos detalhes (`PATCH`), com feedback por toast; linha do tempo do andamento nos detalhes |
+| **Upload de PDF** | Arrastar-e-soltar, validação de tipo e tamanho (até 20 MB) e envio `multipart/form-data`; link para abrir o PDF na listagem e "Visualizar/Baixar" nos detalhes |
+| **Dashboard de estatísticas** | `/dashboard` — resumo geral, destaques, gráficos e rankings a partir de `/api/tccs/estatisticas/` |
 
-Extras: detalhes do TCC, edição e exclusão, tema claro/escuro automático, layout responsivo e acessível
-(rótulos, foco visível, `aria-live`, navegação por teclado).
+Também há detalhes do TCC, exclusão com diálogo de confirmação, tema claro/escuro automático, layout
+responsivo e cuidados de acessibilidade (rótulos, foco visível, `aria-live`, navegação por teclado).
 
-## Tecnologias
+## Tecnologias (front-end)
 
-- Angular 22 (componentes *standalone*, *signals*, novo *control flow* `@if/@for`, rotas com *lazy loading*)
-- TypeScript, SCSS, RxJS, Reactive Forms
+- Angular 22 — componentes *standalone*, *signals*, novo *control flow* (`@if`/`@for`), rotas com *lazy loading* e
+  filtros ligados aos *query params*
+- TypeScript, SCSS (tema por variáveis CSS), RxJS, Reactive Forms
+- Tipografia local via `@fontsource-variable` (Fraunces e Inter), sem depender de CDN
+- Gráficos próprios em SVG/CSS, sem bibliotecas externas
 - Testes unitários com Vitest (`ng test`)
-- Gráficos próprios em SVG/CSS (sem bibliotecas externas)
 
 ## Como executar
 
-### 1. Backend (Django REST Framework)
+### 1. Backend
 
 ```bash
-git clone https://github.com/ufla-prog-web/projeto-gestao-tccs
-cd projeto-gestao-tccs
+cd backend
 python -m venv venv
 venv\Scripts\activate          # Windows  (Linux/macOS: source venv/bin/activate)
 pip install -r requirements.txt
@@ -44,34 +48,30 @@ python load.py                 # popula dados iniciais
 python manage.py runserver     # http://127.0.0.1:8000
 ```
 
-### 2. Front-end (este repositório)
+### 2. Front-end
 
 Pré-requisitos: Node.js 22.22+ (ou 24.15+) e npm.
 
 ```bash
+cd frontend
 npm install
 npm start                      # http://localhost:4200
 ```
 
-A URL da API é configurada em [`src/environments`](src/environments) (`apiUrl`, padrão
+A URL da API é configurada em [`frontend/src/environments`](frontend/src/environments) (`apiUrl`, padrão
 `http://127.0.0.1:8000/api`). O backend já libera CORS para qualquer origem.
-
-### Outros comandos
 
 ```bash
 npm test -- --watch=false      # testes unitários
-npm run build                  # build de produção em dist/
+npm run build                  # build de produção em frontend/dist/
 ```
 
-## Estrutura
+## Estrutura do front-end
 
 ```
-src/app/
-├── core/                  # modelos tipados, serviços de API e tratamento de erros
-│   ├── models/
-│   ├── services/          # ApiService, TccService, EntidadesService, ReferenciasService
-│   └── http/
-├── shared/                # componentes reutilizáveis (busca, paginação, gráficos, estados…)
+frontend/src/app/
+├── core/                  # modelos tipados, serviços de API, toasts, confirmação e tratamento de erros
+├── shared/                # componentes reutilizáveis (busca, seleção com busca, avatar, gráficos, migalhas…)
 ├── features/
 │   ├── dashboard/
 │   ├── tccs/              # lista, detalhe, formulário e seletor de status
@@ -83,4 +83,4 @@ src/app/
 ## Padrão de commits
 
 O histórico segue o padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/):
-`tipo(escopo): descrição` — com os tipos `feat`, `fix`, `style`, `test`, `docs` e `chore`.
+`tipo(escopo): descrição` — com os tipos `feat`, `fix`, `refactor`, `style`, `test`, `docs` e `chore`.
