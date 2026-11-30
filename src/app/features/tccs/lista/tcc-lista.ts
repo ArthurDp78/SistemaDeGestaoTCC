@@ -13,11 +13,11 @@ import { TccService } from '../../../core/services/tcc.service';
 import { Busca } from '../../../shared/busca/busca';
 import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
 import { PageHeader } from '../../../shared/page-header/page-header';
-import { StatusBadge } from '../../../shared/status-badge/status-badge';
+import { StatusEditor } from '../status-editor/status-editor';
 
 @Component({
   selector: 'app-tcc-lista',
-  imports: [RouterLink, Busca, EstadoLista, PageHeader, StatusBadge],
+  imports: [RouterLink, Busca, EstadoLista, PageHeader, StatusEditor],
   templateUrl: './tcc-lista.html',
   styleUrl: './tcc-lista.scss',
 })
@@ -85,6 +85,11 @@ export class TccLista {
   protected limparFiltros(): void {
     this.filtroStatus.set('');
     this.filtroTipo.set('');
+  }
+
+  /** Substitui na lista o TCC que teve o status alterado. */
+  protected substituir(atualizado: Tcc): void {
+    this.tccs.update((lista) => lista.map((t) => (t.id === atualizado.id ? atualizado : t)));
   }
 
   protected nomeAluno(tcc: Tcc): string {

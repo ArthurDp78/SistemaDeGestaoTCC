@@ -78,7 +78,7 @@
               <td>{{ nomeProfessor(tcc.orientador) }}</td>
               <td>{{ tcc.tipo_display }}</td>
               <td>{{ tcc.semestre_letivo_defesa || '—' }}</td>
-              <td><app-status-badge [status]="tcc.status" /></td>
+              <td><app-status-editor [tcc]="tcc" (alterado)="substituir($event)" /></td>
               <td>
                 @if (tcc.arquivo) {
                   <a [href]="tcc.arquivo" target="_blank" rel="noopener">Abrir PDF</a>
