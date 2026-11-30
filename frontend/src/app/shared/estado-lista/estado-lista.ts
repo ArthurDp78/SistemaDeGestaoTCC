@@ -1,48 +1,135 @@
 import { Component, input } from '@angular/core';
 
 /**
- * Alterna entre os estados de uma listagem (carregando, erro, vazio) e o
- * conteúdo projetado. Evita repetir esse bloco em cada tela.
+ * Alterna entre os estados de uma tela (carregando, erro, vazio) e o conteúdo
+ * projetado. Evita repetir esse bloco em cada página.
  */
 @Component({
   selector: 'app-estado-lista',
   template: `
     @if (carregando()) {
-      <div class="estado" role="status" aria-live="polite">
-        <span class="spinner" aria-hidden="true"></span>
-        <p>Carregando…</p>
+      <div class="esqueleto" role="status" aria-live="polite">
+        <span class="sr-only">Carregando…</span>
+        @for (linha of linhas; track linha) {
+          <div class="esqueleto__linha" aria-hidden="true">
+            <span class="bloco bloco--circulo"></span>
+            <span class="esqueleto__texto">
+              <span class="bloco" [style.width.%]="70 - linha * 8"></span>
+              <span class="bloco bloco--fino" [style.width.%]="45 + linha * 4"></span>
+            </span>
+          </div>
+        }
       </div>
     } @else if (erro()) {
-      <div class="alert alert--error" role="alert">{{ erro() }}</div>
+      <div class="erro" role="alert">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v5 M12 16.5v.01" />
+        </svg>
+        <div>
+          <strong>Não foi possível carregar</strong>
+          <p>{{ erro() }}</p>
+        </div>
+      </div>
     } @else if (vazio()) {
-      <div class="estado">
-        <p><strong>{{ mensagemVazia() }}</strong></p>
-        <p class="muted">Tente outro termo de busca ou ajuste os filtros.</p>
+      <div class="vazio">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="10" y="12" width="34" height="42" rx="4" />
+          <path d="M18 24h18 M18 32h18 M18 40h10" />
+          <circle cx="44" cy="40" r="9" />
+          <path d="m51 47 7 7" />
+        </svg>
+        <p class="vazio__titulo">{{ mensagemVazia() }}</p>
+        <p class="muted">{{ dica() }}</p>
       </div>
     } @else {
       <ng-content />
     }
   `,
   styles: `
-    .estado {
+    .esqueleto {
+      display: grid;
+      gap: 20px;
+      padding: 24px 20px;
+    }
+    .esqueleto__linha {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .esqueleto__texto {
+      display: grid;
+      flex: 1;
+      gap: 8px;
+    }
+    .bloco {
+      display: block;
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+      background-size: 200% 100%;
+      animation: brilho 1.4s ease-in-out infinite;
+    }
+    .bloco--fino {
+      height: 10px;
+    }
+    .bloco--circulo {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+    }
+    @keyframes brilho {
+      to {
+        background-position: -200% 0;
+      }
+    }
+    .erro {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 18px 20px;
+      border: 1px solid var(--danger);
+      border-radius: var(--radius);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .erro svg {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    .erro p {
+      margin-top: 2px;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .vazio {
       display: grid;
       justify-items: center;
-      gap: 8px;
-      padding: 48px 16px;
+      gap: 6px;
+      padding: 56px 16px;
       text-align: center;
     }
-    .spinner {
-      width: 28px;
-      height: 28px;
-      border: 3px solid var(--border);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: giro 0.8s linear infinite;
+    .vazio svg {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 8px;
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.7;
     }
-    @keyframes giro {
-      to {
-        transform: rotate(360deg);
-      }
+    .vazio__titulo {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
     }
   `,
 })
@@ -51,4 +138,7 @@ export class EstadoLista {
   readonly erro = input<string | null>(null);
   readonly vazio = input(false);
   readonly mensagemVazia = input('Nenhum registro encontrado.');
+  readonly dica = input('Tente outro termo de busca ou ajuste os filtros.');
+
+  protected readonly linhas = [0, 1, 2, 3, 4];
 }

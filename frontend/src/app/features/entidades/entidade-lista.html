@@ -32,7 +32,18 @@
                   [class.destaque]="config().colunas[$index].destaque"
                   [class.numerica]="config().colunas[$index].numerica"
                 >
-                  {{ celula }}
+                  @if (config().colunas[$index].avatar) {
+                    <span class="pessoa">
+                      <app-avatar [nome]="'' + celula.valor" [tamanho]="32" />
+                      {{ celula.valor }}
+                    </span>
+                  } @else if (celula.link) {
+                    <a [routerLink]="['/tccs']" [queryParams]="celula.link" title="Ver os TCCs">
+                      {{ celula.valor }}
+                    </a>
+                  } @else {
+                    {{ celula.valor }}
+                  }
                 </td>
               }
             </tr>

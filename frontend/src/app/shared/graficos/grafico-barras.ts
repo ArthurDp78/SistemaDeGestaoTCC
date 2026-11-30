@@ -14,11 +14,11 @@ interface Barra {
       <ul class="barras">
         @for (b of barras(); track b.rotulo) {
           <li>
-            <span class="rotulo" [title]="b.rotulo">{{ b.rotulo }}</span>
+            <span class="rotulo">{{ b.rotulo }}</span>
+            <strong>{{ b.valor }}</strong>
             <span class="trilho" aria-hidden="true">
               <span class="barra" [style.width.%]="b.largura" [style.background]="cor()"></span>
             </span>
-            <strong>{{ b.valor }}</strong>
           </li>
         }
       </ul>
@@ -35,23 +35,19 @@ interface Barra {
       padding: 0;
       list-style: none;
       display: grid;
-      gap: 10px;
+      gap: 14px;
     }
     li {
       display: grid;
-      grid-template-columns: minmax(90px, 38%) 1fr 32px;
-      align-items: center;
-      gap: 10px;
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      gap: 4px 12px;
       font-size: 0.88rem;
     }
-    .rotulo {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
     .trilho {
+      grid-column: 1 / -1;
       display: block;
-      height: 10px;
+      height: 8px;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);

@@ -1,10 +1,12 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { catchError, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
 import { mensagemDeErro } from '../../core/http/api-error';
 import { EntidadesService } from '../../core/services/entidades.service';
 import { ReferenciasService } from '../../core/services/referencias.service';
 import { TccService } from '../../core/services/tcc.service';
+import { Avatar } from '../../shared/avatar/avatar';
 import { Busca } from '../../shared/busca/busca';
 import { EstadoLista } from '../../shared/estado-lista/estado-lista';
 import { PageHeader } from '../../shared/page-header/page-header';
@@ -25,7 +27,7 @@ function normalizar(texto: string): string {
  */
 @Component({
   selector: 'app-entidade-lista',
-  imports: [Busca, EstadoLista, PageHeader, Paginacao],
+  imports: [RouterLink, Avatar, Busca, EstadoLista, PageHeader, Paginacao],
   templateUrl: './entidade-lista.html',
   styleUrl: './entidade-lista.scss',
 })
@@ -55,12 +57,18 @@ export class EntidadeLista {
     const termo = normalizar(this.termo());
     const linhas = this.itens().map((item) => ({
       id: item.id,
-      celulas: config.colunas.map((c) => c.valor(item, ctx)),
+      celulas: config.colunas.map((c) => ({
+        valor: c.valor(item, ctx),
+        // Só vira link quando há algo a mostrar (contagem maior que zero).
+        link: c.link && Number(c.valor(item, ctx)) > 0 ? c.link(item) : null,
+      })),
     }));
     if (config.buscaNoServidor || !termo) {
       return linhas;
     }
-    return linhas.filter((l) => normalizar(l.celulas.join(' ')).includes(termo));
+    return linhas.filter((l) =>
+      normalizar(l.celulas.map((c) => c.valor).join(' ')).includes(termo),
+    );
   });
 
   protected readonly pagina = signal(1);

@@ -7,13 +7,16 @@ import { ReferenciasService, Referencias, indexar } from '../../../core/services
 import { ConfirmacaoService } from '../../../core/services/confirmacao.service';
 import { TccService } from '../../../core/services/tcc.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { Avatar } from '../../../shared/avatar/avatar';
 import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
+import { LinhaStatus } from '../../../shared/linha-status/linha-status';
+import { Migalha, Migalhas } from '../../../shared/migalhas/migalhas';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { StatusEditor } from '../status-editor/status-editor';
 
 @Component({
   selector: 'app-tcc-detalhe',
-  imports: [RouterLink, EstadoLista, PageHeader, StatusEditor],
+  imports: [RouterLink, Avatar, EstadoLista, LinhaStatus, Migalhas, PageHeader, StatusEditor],
   templateUrl: './tcc-detalhe.html',
   styleUrl: './tcc-detalhe.scss',
 })
@@ -47,6 +50,51 @@ export class TccDetalhe {
       .map((p) => p.trim())
       .filter(Boolean),
   );
+
+  protected readonly migalhas = computed<Migalha[]>(() => [
+    { rotulo: 'TCCs', rota: '/tccs' },
+    { rotulo: this.tcc()?.titulo ?? 'Detalhes' },
+  ]);
+
+  protected readonly subtitulo = computed(() => {
+    const t = this.tcc();
+    if (!t) {
+      return '';
+    }
+    return [t.tipo_display, t.idioma_display, t.semestre_letivo_defesa && `Defesa ${t.semestre_letivo_defesa}`]
+      .filter(Boolean)
+      .join(' · ');
+  });
+
+  protected readonly nomeArquivo = computed(() => {
+    const url = this.tcc()?.arquivo;
+    if (!url) {
+      return '';
+    }
+    try {
+      return decodeURIComponent(url.split('/').pop() ?? url);
+    } catch {
+      return url;
+    }
+  });
+
+  /** Orientação e banca examinadora, na ordem de exibição. */
+  protected readonly banca = computed(() => {
+    const t = this.tcc();
+    if (!t) {
+      return [];
+    }
+    const itens = [
+      { papel: 'Orientador(a)', id: t.orientador },
+      { papel: 'Coorientador(a)', id: t.coorientador },
+      { papel: 'Presidente da banca', id: t.presidente },
+      { papel: '1º membro da banca', id: t.primeiro_membro },
+      { papel: '2º membro da banca', id: t.segundo_membro },
+    ];
+    return itens
+      .filter((i) => i.id !== null)
+      .map((i) => ({ papel: i.papel, nome: this.nomeProfessor(i.id) }));
+  });
 
   constructor() {
     effect(() => this.carregar(this.id()));

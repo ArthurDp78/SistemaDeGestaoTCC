@@ -1,6 +1,6 @@
 .grade {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -10,29 +10,41 @@
   gap: 20px;
 }
 
+h2 {
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+}
+
 .principal {
   display: grid;
-  gap: 12px;
+  gap: 14px;
+  padding: 28px;
 
   h2 {
-    margin-top: 12px;
+    margin: 10px 0 0;
+  }
+
+  hr {
+    width: 100%;
+    margin: 6px 0 0;
+    border: 0;
+    border-top: 1px solid var(--border);
   }
 }
 
-.status-linha {
+.alterar-status {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-
-  .label {
-    font-weight: 600;
-    color: var(--text-muted);
-  }
+  margin-top: 4px;
+  font-size: 0.88rem;
 }
 
 .resumo {
   white-space: pre-line;
-  text-align: justify;
+  line-height: 1.7;
+  max-width: 68ch;
 }
 
 .chips {
@@ -45,10 +57,39 @@
 
   li {
     padding: 2px 12px;
+    border: 1px solid var(--border);
     border-radius: 999px;
-    background: var(--primary-soft);
-    color: var(--primary);
-    font-size: 0.85rem;
+    background: var(--surface-2);
+    font-size: 0.84rem;
+  }
+}
+
+.arquivo {
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+
+    svg {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  &__nome {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: 600;
   }
 }
@@ -60,14 +101,10 @@
   margin-top: 12px;
 }
 
-h2 {
-  margin-bottom: 8px;
-}
-
 dl {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 8px 16px;
+  gap: 10px 20px;
   margin: 0;
 }
 
@@ -79,10 +116,26 @@ dt {
 dd {
   margin: 0;
   font-weight: 600;
+}
+
+.pessoas {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+  }
 
   small {
     display: block;
     font-weight: 400;
+    color: var(--text-muted);
   }
 }
 
