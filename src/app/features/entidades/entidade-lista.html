@@ -25,7 +25,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (linha of linhas(); track linha.id) {
+          @for (linha of visiveis(); track linha.id) {
             <tr>
               @for (celula of linha.celulas; track $index) {
                 <td
@@ -40,5 +40,6 @@
         </tbody>
       </table>
     </div>
+    <app-paginacao [total]="linhas().length" [tamanho]="tamanhoPagina" [(pagina)]="pagina" />
   </app-estado-lista>
 </section>

@@ -8,6 +8,7 @@ import { TccService } from '../../core/services/tcc.service';
 import { Busca } from '../../shared/busca/busca';
 import { EstadoLista } from '../../shared/estado-lista/estado-lista';
 import { PageHeader } from '../../shared/page-header/page-header';
+import { Paginacao, paginar } from '../../shared/paginacao/paginacao';
 import { ChaveEntidade, Contexto, ENTIDADES } from './entidades.config';
 
 /** Remove acentos e caixa para comparar textos na busca feita no cliente. */
@@ -24,7 +25,7 @@ function normalizar(texto: string): string {
  */
 @Component({
   selector: 'app-entidade-lista',
-  imports: [Busca, EstadoLista, PageHeader],
+  imports: [Busca, EstadoLista, PageHeader, Paginacao],
   templateUrl: './entidade-lista.html',
   styleUrl: './entidade-lista.scss',
 })
@@ -61,6 +62,10 @@ export class EntidadeLista {
     }
     return linhas.filter((l) => normalizar(l.celulas.join(' ')).includes(termo));
   });
+
+  protected readonly pagina = signal(1);
+  protected readonly tamanhoPagina = 15;
+  protected readonly visiveis = computed(() => paginar(this.linhas(), this.pagina(), this.tamanhoPagina));
 
   /** O que dispara uma nova carga: troca de entidade ou, no modo servidor, novo termo. */
   private readonly consulta = computed(() => ({
@@ -100,5 +105,6 @@ export class EntidadeLista {
 
   protected buscar(termo: string): void {
     this.termo.set(termo);
+    this.pagina.set(1);
   }
 }

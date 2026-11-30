@@ -13,11 +13,12 @@ import { TccService } from '../../../core/services/tcc.service';
 import { Busca } from '../../../shared/busca/busca';
 import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
 import { PageHeader } from '../../../shared/page-header/page-header';
+import { Paginacao, paginar } from '../../../shared/paginacao/paginacao';
 import { StatusEditor } from '../status-editor/status-editor';
 
 @Component({
   selector: 'app-tcc-lista',
-  imports: [RouterLink, Busca, EstadoLista, PageHeader, StatusEditor],
+  imports: [RouterLink, Busca, EstadoLista, PageHeader, Paginacao, StatusEditor],
   templateUrl: './tcc-lista.html',
   styleUrl: './tcc-lista.scss',
 })
@@ -45,6 +46,10 @@ export class TccLista {
     const tipo = this.filtroTipo();
     return this.tccs().filter((t) => (!status || t.status === status) && (!tipo || t.tipo === tipo));
   });
+
+  protected readonly pagina = signal(1);
+  protected readonly tamanhoPagina = 15;
+  protected readonly visiveis = computed(() => paginar(this.filtrados(), this.pagina(), this.tamanhoPagina));
 
   constructor() {
     this.termo$
@@ -79,12 +84,19 @@ export class TccLista {
 
   protected buscar(termo: string): void {
     this.termo.set(termo);
+    this.pagina.set(1);
     this.termo$.next(termo);
+  }
+
+  protected filtrar(campo: 'status' | 'tipo', valor: string): void {
+    (campo === 'status' ? this.filtroStatus : this.filtroTipo).set(valor);
+    this.pagina.set(1);
   }
 
   protected limparFiltros(): void {
     this.filtroStatus.set('');
     this.filtroTipo.set('');
+    this.pagina.set(1);
   }
 
   /** Substitui na lista o TCC que teve o status alterado. */
