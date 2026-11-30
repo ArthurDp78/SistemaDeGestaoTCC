@@ -1,4 +1,13 @@
 import { Routes } from '@angular/router';
+import { ChaveEntidade } from './features/entidades/entidades.config';
+
+const listagemDe = (chave: ChaveEntidade, titulo: string) => ({
+  path: chave,
+  title: `${titulo} · Gestão de TCCs`,
+  data: { entidade: chave },
+  loadComponent: () =>
+    import('./features/entidades/entidade-lista').then((m) => m.EntidadeLista),
+});
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'tccs' },
@@ -24,4 +33,9 @@ export const routes: Routes = [
     title: 'Detalhes do TCC · Gestão de TCCs',
     loadComponent: () => import('./features/tccs/detalhe/tcc-detalhe').then((m) => m.TccDetalhe),
   },
+  listagemDe('alunos', 'Alunos'),
+  listagemDe('professores', 'Professores'),
+  listagemDe('cursos', 'Cursos'),
+  listagemDe('departamentos', 'Departamentos'),
+  listagemDe('unidades-academicas', 'Unidades Acadêmicas'),
 ];
