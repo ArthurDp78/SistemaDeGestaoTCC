@@ -1,0 +1,53 @@
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.resultado {
+  padding: 0;
+  overflow: hidden;
+}
+
+.contagem {
+  padding: 14px 16px 0;
+  font-size: 0.85rem;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.titulo {
+  min-width: 260px;
+  max-width: 420px;
+
+  a {
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 700px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+}
+
+td:not(.titulo) {
+  white-space: nowrap;
+}

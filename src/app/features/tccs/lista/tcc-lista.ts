@@ -1,0 +1,97 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { BehaviorSubject, catchError, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
+import { mensagemDeErro } from '../../../core/http/api-error';
+import {
+  STATUS_OPCOES,
+  TIPO_OPCOES,
+  Tcc,
+} from '../../../core/models/tcc.model';
+import { ReferenciasService, indexar } from '../../../core/services/referencias.service';
+import { TccService } from '../../../core/services/tcc.service';
+import { Busca } from '../../../shared/busca/busca';
+import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
+import { PageHeader } from '../../../shared/page-header/page-header';
+import { StatusBadge } from '../../../shared/status-badge/status-badge';
+
+@Component({
+  selector: 'app-tcc-lista',
+  imports: [RouterLink, Busca, EstadoLista, PageHeader, StatusBadge],
+  templateUrl: './tcc-lista.html',
+  styleUrl: './tcc-lista.scss',
+})
+export class TccLista {
+  private readonly tccService = inject(TccService);
+  private readonly referencias = inject(ReferenciasService);
+  private readonly termo$ = new BehaviorSubject('');
+
+  protected readonly statusOpcoes = STATUS_OPCOES;
+  protected readonly tipoOpcoes = TIPO_OPCOES;
+
+  protected readonly tccs = signal<Tcc[]>([]);
+  protected readonly alunosPorId = signal(new Map<number, { nome: string; matricula: string }>());
+  protected readonly professoresPorId = signal(new Map<number, { nome: string }>());
+
+  protected readonly carregando = signal(true);
+  protected readonly erro = signal<string | null>(null);
+  protected readonly termo = signal('');
+  protected readonly filtroStatus = signal('');
+  protected readonly filtroTipo = signal('');
+
+  /** Aplica no cliente os filtros de status e tipo sobre o resultado da busca. */
+  protected readonly filtrados = computed(() => {
+    const status = this.filtroStatus();
+    const tipo = this.filtroTipo();
+    return this.tccs().filter((t) => (!status || t.status === status) && (!tipo || t.tipo === tipo));
+  });
+
+  constructor() {
+    this.termo$
+      .pipe(
+        tap(() => {
+          this.carregando.set(true);
+          this.erro.set(null);
+        }),
+        switchMap((termo) =>
+          forkJoin({
+            refs: this.referencias.carregar(),
+            tccs: this.tccService.listar(termo),
+          }).pipe(
+            catchError((e) => {
+              this.erro.set(mensagemDeErro(e));
+              return of(null);
+            }),
+            finalize(() => this.carregando.set(false)),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((resultado) => {
+        if (!resultado) {
+          return;
+        }
+        this.alunosPorId.set(indexar(resultado.refs.alunos));
+        this.professoresPorId.set(indexar(resultado.refs.professores));
+        this.tccs.set(resultado.tccs);
+      });
+  }
+
+  protected buscar(termo: string): void {
+    this.termo.set(termo);
+    this.termo$.next(termo);
+  }
+
+  protected limparFiltros(): void {
+    this.filtroStatus.set('');
+    this.filtroTipo.set('');
+  }
+
+  protected nomeAluno(tcc: Tcc): string {
+    return this.alunosPorId().get(tcc.aluno)?.nome ?? '—';
+  }
+
+  protected nomeProfessor(id: number | null): string {
+    return id === null ? '—' : (this.professoresPorId().get(id)?.nome ?? '—');
+  }
+}

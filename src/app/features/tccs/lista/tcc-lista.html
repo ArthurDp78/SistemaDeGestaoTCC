@@ -1,0 +1,98 @@
+<app-page-header
+  titulo="Trabalhos de Conclusão de Curso"
+  subtitulo="Pesquise, acompanhe o status e acesse o PDF de cada trabalho."
+>
+  <a class="btn btn--primary" routerLink="/tccs/novo">+ Novo TCC</a>
+</app-page-header>
+
+<section class="card filtros" aria-label="Busca e filtros">
+  <div class="field filtros__busca">
+    <label>Buscar por título ou resumo</label>
+    <app-busca rotulo="Buscar TCCs" placeholder="Ex.: aprendizado de máquina" (termo)="buscar($event)" />
+  </div>
+  <div class="field">
+    <label for="filtro-status">Status</label>
+    <select
+      id="filtro-status"
+      class="select"
+      [value]="filtroStatus()"
+      (change)="filtroStatus.set($any($event.target).value)"
+    >
+      <option value="">Todos</option>
+      @for (o of statusOpcoes; track o.valor) {
+        <option [value]="o.valor">{{ o.rotulo }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="filtro-tipo">Tipo</label>
+    <select
+      id="filtro-tipo"
+      class="select"
+      [value]="filtroTipo()"
+      (change)="filtroTipo.set($any($event.target).value)"
+    >
+      <option value="">Todos</option>
+      @for (o of tipoOpcoes; track o.valor) {
+        <option [value]="o.valor">{{ o.rotulo }}</option>
+      }
+    </select>
+  </div>
+</section>
+
+<section class="card resultado">
+  <app-estado-lista
+    [carregando]="carregando()"
+    [erro]="erro()"
+    [vazio]="filtrados().length === 0"
+    mensagemVazia="Nenhum TCC encontrado."
+  >
+    <p class="contagem muted" aria-live="polite">
+      {{ filtrados().length }} de {{ tccs().length }} TCC(s)
+      @if (filtroStatus() || filtroTipo()) {
+        · <button type="button" class="link" (click)="limparFiltros()">limpar filtros</button>
+      }
+    </p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Título</th>
+            <th>Aluno</th>
+            <th>Orientador</th>
+            <th>Tipo</th>
+            <th>Semestre</th>
+            <th>Status</th>
+            <th>PDF</th>
+            <th><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tcc of filtrados(); track tcc.id) {
+            <tr>
+              <td class="titulo">
+                <a [routerLink]="['/tccs', tcc.id]">{{ tcc.titulo }}</a>
+                <small class="muted">{{ tcc.palavras_chave }}</small>
+              </td>
+              <td>{{ nomeAluno(tcc) }}</td>
+              <td>{{ nomeProfessor(tcc.orientador) }}</td>
+              <td>{{ tcc.tipo_display }}</td>
+              <td>{{ tcc.semestre_letivo_defesa || '—' }}</td>
+              <td><app-status-badge [status]="tcc.status" /></td>
+              <td>
+                @if (tcc.arquivo) {
+                  <a [href]="tcc.arquivo" target="_blank" rel="noopener">Abrir PDF</a>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+              <td class="actions">
+                <a class="btn btn--sm" [routerLink]="['/tccs', tcc.id]">Detalhes</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </app-estado-lista>
+</section>
