@@ -1,5 +1,6 @@
-<app-page-header rotulo="Trabalho" [titulo]="tcc()?.titulo ?? 'Detalhes do TCC'" subtitulo="Informações completas do trabalho.">
-  <a class="btn" routerLink="/tccs">← Voltar</a>
+<app-migalhas [itens]="migalhas()" />
+
+<app-page-header rotulo="Trabalho" [titulo]="tcc()?.titulo ?? 'Detalhes do TCC'" [subtitulo]="subtitulo()">
   @if (tcc(); as t) {
     <a class="btn" [routerLink]="['/tccs', t.id, 'editar']">Editar</a>
     <button type="button" class="btn btn--danger" [disabled]="excluindo()" (click)="excluir()">
@@ -16,10 +17,13 @@
   @if (tcc(); as t) {
     <div class="grade">
       <section class="card principal">
-        <div class="status-linha">
-          <span class="label">Status</span>
+        <app-linha-status [status]="t.status" />
+        <div class="alterar-status">
+          <span class="muted">Alterar status</span>
           <app-status-editor [tcc]="t" (alterado)="atualizar($event)" />
         </div>
+
+        <hr />
 
         <h2>Resumo</h2>
         <p class="resumo">{{ t.resumo }}</p>
@@ -33,18 +37,24 @@
       </section>
 
       <aside class="lateral">
-        <section class="card">
+        <section class="card arquivo">
           <h2>Arquivo</h2>
           @if (t.arquivo) {
-            <p class="muted">O PDF do trabalho está disponível.</p>
+            <div class="arquivo__info">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8" />
+              </svg>
+              <span class="arquivo__nome" [title]="nomeArquivo()">{{ nomeArquivo() }}</span>
+            </div>
             <div class="acoes-arquivo">
               <a class="btn btn--primary" [href]="t.arquivo" target="_blank" rel="noopener">
-                Visualizar PDF
+                Visualizar
               </a>
               <a class="btn" [href]="t.arquivo" download>Baixar</a>
             </div>
           } @else {
-            <p class="muted">Nenhum PDF foi enviado para este TCC.</p>
+            <p class="muted">Nenhum PDF foi enviado para este trabalho.</p>
+            <a class="btn btn--sm" [routerLink]="['/tccs', t.id, 'editar']">Anexar PDF</a>
           }
         </section>
 
@@ -55,34 +65,35 @@
             <dd>{{ t.tipo_display }}</dd>
             <dt>Idioma</dt>
             <dd>{{ t.idioma_display }}</dd>
-            <dt>Semestre da defesa</dt>
-            <dd>{{ t.semestre_letivo_defesa || '—' }}</dd>
-            <dt>Aluno</dt>
-            <dd>
-              {{ aluno()?.nome ?? '—' }}
-              @if (aluno(); as a) {
-                <small class="muted">Matrícula {{ a.matricula }}</small>
-              }
-            </dd>
+            <dt>Defesa</dt>
+            <dd>{{ t.semestre_letivo_defesa || 'Não definida' }}</dd>
             <dt>Curso</dt>
             <dd>{{ curso()?.nome ?? '—' }}</dd>
           </dl>
         </section>
 
         <section class="card">
-          <h2>Orientação e banca</h2>
-          <dl>
-            <dt>Orientador</dt>
-            <dd>{{ nomeProfessor(t.orientador) }}</dd>
-            <dt>Coorientador</dt>
-            <dd>{{ nomeProfessor(t.coorientador) }}</dd>
-            <dt>Presidente da banca</dt>
-            <dd>{{ nomeProfessor(t.presidente) }}</dd>
-            <dt>1º membro</dt>
-            <dd>{{ nomeProfessor(t.primeiro_membro) }}</dd>
-            <dt>2º membro</dt>
-            <dd>{{ nomeProfessor(t.segundo_membro) }}</dd>
-          </dl>
+          <h2>Pessoas</h2>
+          <ul class="pessoas">
+            @if (aluno(); as a) {
+              <li>
+                <app-avatar [nome]="a.nome" [tamanho]="36" />
+                <span>
+                  <a [routerLink]="['/tccs']" [queryParams]="{ aluno: a.id }">{{ a.nome }}</a>
+                  <small>Autor(a) · matrícula {{ a.matricula }}</small>
+                </span>
+              </li>
+            }
+            @for (p of banca(); track p.papel) {
+              <li>
+                <app-avatar [nome]="p.nome" [tamanho]="36" />
+                <span>
+                  {{ p.nome }}
+                  <small>{{ p.papel }}</small>
+                </span>
+              </li>
+            }
+          </ul>
         </section>
       </aside>
     </div>

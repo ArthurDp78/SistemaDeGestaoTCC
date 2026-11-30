@@ -18,6 +18,7 @@ import { Referencias, ReferenciasService } from '../../../core/services/referenc
 import { TccService } from '../../../core/services/tcc.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
+import { Migalha, Migalhas } from '../../../shared/migalhas/migalhas';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { OpcaoBusca, SelecaoBusca } from '../../../shared/selecao-busca/selecao-busca';
 
@@ -38,7 +39,7 @@ export function validarPdf(arquivo: File): string | null {
 
 @Component({
   selector: 'app-tcc-formulario',
-  imports: [ReactiveFormsModule, RouterLink, EstadoLista, PageHeader, SelecaoBusca],
+  imports: [ReactiveFormsModule, RouterLink, EstadoLista, Migalhas, PageHeader, SelecaoBusca],
   templateUrl: './tcc-formulario.html',
   styleUrl: './tcc-formulario.scss',
 })
@@ -51,6 +52,16 @@ export class TccFormulario {
   /** Parâmetro de rota `:id`; ausente no cadastro, presente na edição. */
   readonly id = input<string>();
   protected readonly editando = computed(() => !!this.id());
+
+  protected readonly migalhas = computed<Migalha[]>(() =>
+    this.editando()
+      ? [
+          { rotulo: 'TCCs', rota: '/tccs' },
+          { rotulo: 'Detalhes', rota: ['/tccs', this.id()] },
+          { rotulo: 'Editar' },
+        ]
+      : [{ rotulo: 'TCCs', rota: '/tccs' }, { rotulo: 'Novo TCC' }],
+  );
 
   protected readonly tipoOpcoes = TIPO_OPCOES;
   protected readonly idiomaOpcoes = IDIOMA_OPCOES;
