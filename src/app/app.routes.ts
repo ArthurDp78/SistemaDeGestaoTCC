@@ -7,4 +7,9 @@ export const routes: Routes = [
     title: 'TCCs · Gestão de TCCs',
     loadComponent: () => import('./features/tccs/lista/tcc-lista').then((m) => m.TccLista),
   },
+  {
+    path: 'tccs/:id',
+    title: 'Detalhes do TCC · Gestão de TCCs',
+    loadComponent: () => import('./features/tccs/detalhe/tcc-detalhe').then((m) => m.TccDetalhe),
+  },
 ];

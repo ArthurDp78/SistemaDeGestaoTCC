@@ -1,0 +1,93 @@
+.grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.lateral {
+  display: grid;
+  gap: 20px;
+}
+
+.principal {
+  display: grid;
+  gap: 12px;
+
+  h2 {
+    margin-top: 12px;
+  }
+}
+
+.status-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .label {
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+}
+
+.resumo {
+  white-space: pre-line;
+  text-align: justify;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
+
+.acoes-arquivo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+h2 {
+  margin-bottom: 8px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+dt {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+
+  small {
+    display: block;
+    font-weight: 400;
+  }
+}
+
+@media (max-width: 900px) {
+  .grade {
+    grid-template-columns: 1fr;
+  }
+}
