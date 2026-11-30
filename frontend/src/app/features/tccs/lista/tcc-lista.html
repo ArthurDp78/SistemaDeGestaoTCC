@@ -1,45 +1,59 @@
 <app-page-header
   rotulo="Acervo"
   titulo="Trabalhos de Conclusão de Curso"
-  subtitulo="Pesquise, acompanhe o status e acesse o PDF de cada trabalho."
+  subtitulo="Pesquise, acompanhe o andamento e acesse o PDF de cada trabalho."
 >
   <a class="btn btn--primary" routerLink="/tccs/novo">+ Novo TCC</a>
 </app-page-header>
 
-<section class="card filtros" aria-label="Busca e filtros">
-  <div class="field filtros__busca">
-    <label>Buscar por título ou resumo</label>
-    <app-busca rotulo="Buscar TCCs" placeholder="Ex.: aprendizado de máquina" (termo)="buscar($event)" />
+<section class="barra" aria-label="Busca e filtros">
+  <div class="barra__busca">
+    <app-busca
+      rotulo="Buscar TCCs"
+      placeholder="Buscar por título ou resumo…"
+      [inicial]="q()"
+      (termo)="buscar($event)"
+    />
   </div>
-  <div class="field">
-    <label for="filtro-status">Status</label>
-    <select
-      id="filtro-status"
-      class="select"
-      [value]="filtroStatus()"
-      (change)="filtrar('status', $any($event.target).value)"
-    >
-      <option value="">Todos</option>
-      @for (o of statusOpcoes; track o.valor) {
-        <option [value]="o.valor">{{ o.rotulo }}</option>
-      }
-    </select>
-  </div>
-  <div class="field">
-    <label for="filtro-tipo">Tipo</label>
-    <select
-      id="filtro-tipo"
-      class="select"
-      [value]="filtroTipo()"
-      (change)="filtrar('tipo', $any($event.target).value)"
-    >
-      <option value="">Todos</option>
+  <label class="barra__select">
+    <span class="sr-only">Tipo de trabalho</span>
+    <select class="select" [value]="tipo()" (change)="definirTipo($any($event.target).value)">
+      <option value="">Todos os tipos</option>
       @for (o of tipoOpcoes; track o.valor) {
-        <option [value]="o.valor">{{ o.rotulo }}</option>
+        <option [value]="o.valor" [selected]="tipo() === o.valor">{{ o.rotulo }}</option>
       }
     </select>
-  </div>
+  </label>
+  <label class="barra__select">
+    <span class="sr-only">Ordenar por</span>
+    <select class="select" [value]="ordem()" (change)="definirOrdem($any($event.target).value)">
+      @for (o of ordens; track o.valor) {
+        <option [value]="o.valor" [selected]="ordem() === o.valor">{{ o.rotulo }}</option>
+      }
+    </select>
+  </label>
 </section>
+
+<div class="chips" role="group" aria-label="Filtrar por status">
+  @for (c of chips(); track c.valor) {
+    <button
+      type="button"
+      class="chip"
+      [class.chip--ativo]="status() === c.valor"
+      [attr.aria-pressed]="status() === c.valor"
+      (click)="definirStatus(c.valor)"
+    >
+      {{ c.rotulo }} <span class="chip__total">{{ c.total }}</span>
+    </button>
+  }
+</div>
+
+@if (filtroPessoa(); as f) {
+  <p class="filtro-pessoa">
+    <span>{{ f.rotulo }}</span>
+    <button type="button" aria-label="Remover filtro" (click)="removerFiltroPessoa()">×</button>
+  </p>
+}
 
 <section class="card resultado">
   <app-estado-lista
@@ -49,53 +63,62 @@
     mensagemVazia="Nenhum TCC encontrado."
   >
     <p class="contagem muted" aria-live="polite">
-      {{ filtrados().length }} de {{ tccs().length }} TCC(s)
-      @if (filtroStatus() || filtroTipo()) {
+      {{ filtrados().length }} {{ filtrados().length === 1 ? 'trabalho' : 'trabalhos' }}
+      @if (temFiltro()) {
         · <button type="button" class="link" (click)="limparFiltros()">limpar filtros</button>
       }
     </p>
-    <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Título</th>
-            <th>Aluno</th>
-            <th>Orientador</th>
-            <th>Tipo</th>
-            <th>Semestre</th>
-            <th>Status</th>
-            <th>PDF</th>
-            <th><span class="sr-only">Ações</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (tcc of visiveis(); track tcc.id) {
-            <tr>
-              <td class="titulo">
-                <a [routerLink]="['/tccs', tcc.id]">{{ tcc.titulo }}</a>
-                <small class="muted">{{ tcc.palavras_chave }}</small>
-              </td>
-              <td>{{ nomeAluno(tcc) }}</td>
-              <td>{{ nomeProfessor(tcc.orientador) }}</td>
-              <td>{{ tcc.tipo_display }}</td>
-              <td>{{ tcc.semestre_letivo_defesa || '—' }}</td>
-              <td><app-status-editor [tcc]="tcc" (alterado)="substituir($event)" /></td>
-              <td>
-                @if (tcc.arquivo) {
-                  <a [href]="tcc.arquivo" target="_blank" rel="noopener">Abrir PDF</a>
-                } @else {
-                  <span class="muted">—</span>
-                }
-              </td>
-              <td class="actions">
-                <a class="btn btn--sm" [routerLink]="['/tccs', tcc.id]">Detalhes</a>
-                <a class="btn btn--sm" [routerLink]="['/tccs', tcc.id, 'editar']">Editar</a>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    <app-paginacao [total]="filtrados().length" [tamanho]="tamanhoPagina" [(pagina)]="pagina" />
+
+    <ul class="registros">
+      @for (tcc of visiveis(); track tcc.id) {
+        <li class="registro">
+          <app-avatar [nome]="nomeAluno(tcc)" [tamanho]="40" />
+
+          <div class="registro__corpo">
+            <a class="registro__titulo" [routerLink]="['/tccs', tcc.id]">{{ tcc.titulo }}</a>
+            <p class="registro__meta">
+              <span>{{ nomeAluno(tcc) }}</span>
+              <span aria-hidden="true">·</span>
+              <span>Orient. {{ nomeOrientador(tcc) }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ tcc.tipo_display }}</span>
+              @if (tcc.semestre_letivo_defesa) {
+                <span aria-hidden="true">·</span>
+                <span>{{ tcc.semestre_letivo_defesa }}</span>
+              }
+            </p>
+          </div>
+
+          <div class="registro__lado">
+            <app-status-editor [tcc]="tcc" (alterado)="substituir($event)" />
+            <div class="registro__acoes">
+              @if (tcc.arquivo) {
+                <a class="icone" [href]="tcc.arquivo" target="_blank" rel="noopener" title="Abrir PDF">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6" />
+                  </svg>
+                  <span class="sr-only">Abrir PDF de {{ tcc.titulo }}</span>
+                </a>
+              } @else {
+                <span class="icone icone--off" title="Sem PDF">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M9 15h6" />
+                  </svg>
+                  <span class="sr-only">Sem PDF</span>
+                </span>
+              }
+              <a class="btn btn--sm" [routerLink]="['/tccs', tcc.id, 'editar']">Editar</a>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <app-paginacao
+      [total]="filtrados().length"
+      [tamanho]="tamanhoPagina"
+      [pagina]="pagina()"
+      (paginaChange)="irParaPagina($event)"
+    />
   </app-estado-lista>
 </section>
