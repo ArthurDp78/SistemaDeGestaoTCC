@@ -1,0 +1,56 @@
+<app-page-header rotulo="Cadastros" [titulo]="config().titulo" [subtitulo]="config().subtitulo" />
+
+<section class="card filtros" aria-label="Busca">
+  <div class="field">
+    <label>Buscar</label>
+    <app-busca [rotulo]="'Buscar em ' + config().titulo" [placeholder]="config().placeholderBusca" (termo)="buscar($event)" />
+  </div>
+</section>
+
+<section class="card resultado">
+  <app-estado-lista
+    [carregando]="carregando()"
+    [erro]="erro()"
+    [vazio]="linhas().length === 0"
+    [mensagemVazia]="config().mensagemVazia"
+  >
+    <p class="contagem muted" aria-live="polite">{{ linhas().length }} registro(s)</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            @for (c of config().colunas; track c.titulo) {
+              <th [class.numerica]="c.numerica">{{ c.titulo }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (linha of visiveis(); track linha.id) {
+            <tr>
+              @for (celula of linha.celulas; track $index) {
+                <td
+                  [class.destaque]="config().colunas[$index].destaque"
+                  [class.numerica]="config().colunas[$index].numerica"
+                >
+                  @if (config().colunas[$index].avatar) {
+                    <span class="pessoa">
+                      <app-avatar [nome]="'' + celula.valor" [tamanho]="32" />
+                      {{ celula.valor }}
+                    </span>
+                  } @else if (celula.link) {
+                    <a [routerLink]="['/tccs']" [queryParams]="celula.link" title="Ver os TCCs">
+                      {{ celula.valor }}
+                    </a>
+                  } @else {
+                    {{ celula.valor }}
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-paginacao [total]="linhas().length" [tamanho]="tamanhoPagina" [(pagina)]="pagina" />
+  </app-estado-lista>
+</section>

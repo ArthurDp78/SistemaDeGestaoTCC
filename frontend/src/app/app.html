@@ -1,0 +1,66 @@
+<div class="shell" [class.shell--aberto]="menuAberto()">
+  <header class="topbar">
+    <button
+      type="button"
+      class="topbar__menu"
+      aria-label="Abrir menu"
+      [attr.aria-expanded]="menuAberto()"
+      aria-controls="menu-lateral"
+      (click)="alternarMenu()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18 M3 12h18 M3 18h18" /></svg>
+    </button>
+    <strong>Gestão de TCCs</strong>
+  </header>
+
+  <aside class="sidebar" id="menu-lateral">
+    <a class="brand" routerLink="/">
+      <img class="brand__logo" src="favicon.svg" alt="" width="40" height="40" />
+      <span>
+        <strong>Gestão de TCCs</strong>
+        <small>Trabalhos de conclusão</small>
+      </span>
+    </a>
+
+    <nav aria-label="Navegação principal">
+      <ul>
+        @for (item of principal; track item.rota) {
+          <li>
+            <a [routerLink]="item.rota" routerLinkActive="ativo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icone" /></svg>
+              {{ item.rotulo }}
+            </a>
+          </li>
+        }
+      </ul>
+      <p class="nav-titulo">Cadastros</p>
+      <ul>
+        @for (item of cadastros; track item.rota) {
+          <li>
+            <a [routerLink]="item.rota" routerLinkActive="ativo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icone" /></svg>
+              {{ item.rotulo }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <p class="rodape">GAC116 · Programação Web<br />Universidade Federal de Lavras</p>
+  </aside>
+
+  <button
+    type="button"
+    class="scrim"
+    aria-label="Fechar menu"
+    tabindex="-1"
+    (click)="menuAberto.set(false)"
+  ></button>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>
+
+<app-toasts />
+<app-confirmacao />
