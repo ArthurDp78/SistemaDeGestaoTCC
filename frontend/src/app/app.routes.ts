@@ -43,4 +43,10 @@ export const routes: Routes = [
   listagemDe('cursos', 'Cursos'),
   listagemDe('departamentos', 'Departamentos'),
   listagemDe('unidades-academicas', 'Unidades Acadêmicas'),
+  {
+    path: '**',
+    title: 'Página não encontrada · Gestão de TCCs',
+    loadComponent: () =>
+      import('./features/nao-encontrada/nao-encontrada').then((m) => m.NaoEncontrada),
+  },
 ];
