@@ -10,7 +10,12 @@ const listagemDe = (chave: ChaveEntidade, titulo: string) => ({
 });
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'tccs' },
+  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  {
+    path: 'dashboard',
+    title: 'Dashboard · Gestão de TCCs',
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+  },
   {
     path: 'tccs',
     title: 'TCCs · Gestão de TCCs',

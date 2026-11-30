@@ -1,0 +1,64 @@
+<app-page-header titulo="Dashboard" subtitulo="Visão geral dos trabalhos de conclusão de curso.">
+  <button type="button" class="btn" [disabled]="carregando()" (click)="carregar()">Atualizar</button>
+  <a class="btn btn--primary" routerLink="/tccs/novo">+ Novo TCC</a>
+</app-page-header>
+
+<app-estado-lista
+  [carregando]="carregando() && !dados()"
+  [erro]="erro()"
+  [vazio]="dados()?.total_geral === 0"
+  mensagemVazia="Ainda não há TCCs cadastrados."
+>
+  @if (dados(); as d) {
+    <section class="indicadores" aria-label="Indicadores">
+      @for (i of indicadores(); track i.rotulo) {
+        <article class="card indicador" [class]="'card indicador indicador--' + i.classe">
+          <span class="muted">{{ i.rotulo }}</span>
+          <strong>{{ i.valor }}</strong>
+        </article>
+      }
+    </section>
+
+    <div class="grade">
+      <section class="card">
+        <h2>Por status</h2>
+        <app-grafico-rosca [dados]="d.por_status" [cores]="coresStatus" />
+      </section>
+      <section class="card">
+        <h2>Por tipo de trabalho</h2>
+        <app-grafico-rosca [dados]="d.por_tipo" />
+      </section>
+      <section class="card">
+        <h2>Por idioma</h2>
+        <app-grafico-rosca [dados]="d.por_idioma" />
+      </section>
+    </div>
+
+    <div class="grade grade--larga">
+      <section class="card">
+        <h2>Defesas por semestre</h2>
+        <app-grafico-barras [dados]="d.por_semestre" [limite]="20" ordem="rotulo" cor="var(--chart-2)" />
+      </section>
+      <section class="card">
+        <h2>Por curso</h2>
+        <app-grafico-barras [dados]="d.por_curso" cor="var(--chart-1)" />
+      </section>
+      <section class="card">
+        <h2>Por unidade acadêmica</h2>
+        <app-grafico-barras [dados]="d.por_unidade_academica" cor="var(--chart-5)" />
+      </section>
+      <section class="card">
+        <h2>Por departamento do orientador</h2>
+        <app-grafico-barras [dados]="d.por_departamento" cor="var(--chart-6)" />
+      </section>
+      <section class="card">
+        <h2>Orientadores com mais trabalhos</h2>
+        <app-grafico-barras [dados]="d.por_orientador" [limite]="10" cor="var(--chart-3)" />
+      </section>
+      <section class="card">
+        <h2>Coorientadores com mais trabalhos</h2>
+        <app-grafico-barras [dados]="d.por_coorientador" [limite]="10" cor="var(--chart-4)" />
+      </section>
+    </div>
+  }
+</app-estado-lista>
