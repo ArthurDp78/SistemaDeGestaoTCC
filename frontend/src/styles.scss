@@ -4,73 +4,88 @@
    ========================================================================== */
 
 :root {
-  --bg: #f4f6fb;
-  --surface: #ffffff;
-  --surface-2: #f8f9fd;
-  --border: #e3e7f1;
-  --text: #1b2236;
-  --text-muted: #5d6783;
+  --bg: #f5f2ea;
+  --surface: #fffdf8;
+  --surface-2: #efebe0;
+  --border: #ddd6c4;
+  --text: #1f2430;
+  --text-muted: #646b78;
 
-  --primary: #3b4fd8;
-  --primary-hover: #2f40b8;
+  --primary: #24324f;
+  --primary-hover: #162039;
   --primary-contrast: #ffffff;
-  --primary-soft: #e8ebff;
+  --primary-soft: #e3e8f2;
+  --accent: #c2552d;
+  --accent-soft: #f7e3d9;
 
-  --success: #16794a;
-  --success-soft: #dcf5e8;
-  --warning: #96600a;
-  --warning-soft: #fdeed0;
-  --info: #1a62a8;
-  --info-soft: #dcecfb;
-  --danger: #b4232f;
-  --danger-soft: #fde2e4;
+  --sidebar-bg: #1b2540;
+  --sidebar-text: #c9d1e4;
+  --sidebar-muted: #7f8bab;
 
-  --chart-1: #3b4fd8;
-  --chart-2: #0d9488;
-  --chart-3: #d97706;
-  --chart-4: #db2777;
-  --chart-5: #7c3aed;
-  --chart-6: #0284c7;
+  --success: #1d6b43;
+  --success-soft: #d9eddf;
+  --warning: #8a5a00;
+  --warning-soft: #f6e7c1;
+  --info: #2a5a8f;
+  --info-soft: #dce7f4;
+  --danger: #a3302a;
+  --danger-soft: #f6dcd8;
 
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 1px 2px rgb(20 28 60 / 6%), 0 4px 16px rgb(20 28 60 / 5%);
-  --focus: 0 0 0 3px rgb(59 79 216 / 30%);
-  --sidebar-w: 248px;
+  --chart-1: #3d5a99;
+  --chart-2: #c2552d;
+  --chart-3: #c8962e;
+  --chart-4: #2f8f83;
+  --chart-5: #7d4a7a;
+  --chart-6: #6b7a90;
+
+  --font-body: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 0 rgb(31 36 48 / 4%);
+  --focus: 0 0 0 3px rgb(194 85 45 / 35%);
+  --sidebar-w: 256px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1424;
-    --surface: #171d33;
-    --surface-2: #1c2340;
-    --border: #2a3354;
-    --text: #e8ecf8;
-    --text-muted: #9aa5c6;
+    --bg: #13161e;
+    --surface: #1a1f2b;
+    --surface-2: #212736;
+    --border: #2e3649;
+    --text: #e9e6df;
+    --text-muted: #a0a7b6;
 
-    --primary: #7b8cff;
-    --primary-hover: #95a2ff;
-    --primary-contrast: #0f1424;
-    --primary-soft: #252d57;
+    --primary: #a9bbea;
+    --primary-hover: #c4d1f3;
+    --primary-contrast: #13161e;
+    --primary-soft: #26304d;
+    --accent: #ee8d63;
+    --accent-soft: #432a20;
 
-    --success: #5fd29a;
-    --success-soft: #153a2a;
-    --warning: #f1c36a;
-    --warning-soft: #3d2f12;
-    --info: #7bb8f2;
-    --info-soft: #14304d;
-    --danger: #ff8b94;
-    --danger-soft: #4a1b21;
+    --sidebar-bg: #0e121b;
+    --sidebar-text: #c9d1e4;
+    --sidebar-muted: #7a86a6;
 
-    --chart-1: #7b8cff;
-    --chart-2: #2dd4bf;
-    --chart-3: #fbbf24;
-    --chart-4: #f472b6;
-    --chart-5: #a78bfa;
-    --chart-6: #38bdf8;
+    --success: #6fd09b;
+    --success-soft: #16352a;
+    --warning: #efc36a;
+    --warning-soft: #3b2f14;
+    --info: #86b8ee;
+    --info-soft: #172f4a;
+    --danger: #f59a92;
+    --danger-soft: #45201e;
 
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
-    --focus: 0 0 0 3px rgb(123 140 255 / 40%);
+    --chart-1: #8ea6e6;
+    --chart-2: #ee8d63;
+    --chart-3: #e5bb5a;
+    --chart-4: #55c2b4;
+    --chart-5: #c490c0;
+    --chart-6: #94a3b8;
+
+    --shadow: none;
+    --focus: 0 0 0 3px rgb(238 141 99 / 45%);
   }
 }
 
@@ -87,7 +102,7 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -100,13 +115,20 @@ h3 {
   line-height: 1.25;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
 h1 {
-  font-size: 1.6rem;
-  letter-spacing: -0.01em;
+  font-size: 2rem;
+  letter-spacing: -0.015em;
 }
 
 h2 {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 
 p {
