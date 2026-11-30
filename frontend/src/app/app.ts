@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { Confirmacao } from './shared/confirmacao/confirmacao';
+import { Toasts } from './shared/toasts/toasts';
 
 interface ItemMenu {
   rota: string;
@@ -12,7 +14,7 @@ interface ItemMenu {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toasts, Confirmacao],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

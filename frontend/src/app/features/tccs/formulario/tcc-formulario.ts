@@ -16,6 +16,7 @@ import {
 } from '../../../core/models/tcc.model';
 import { Referencias, ReferenciasService } from '../../../core/services/referencias.service';
 import { TccService } from '../../../core/services/tcc.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
 import { PageHeader } from '../../../shared/page-header/page-header';
 
@@ -44,6 +45,7 @@ export class TccFormulario {
   private readonly tccService = inject(TccService);
   private readonly referencias = inject(ReferenciasService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
   /** Parâmetro de rota `:id`; ausente no cadastro, presente na edição. */
   readonly id = input<string>();
@@ -222,8 +224,14 @@ export class TccFormulario {
 
     this.salvando.set(true);
     requisicao.pipe(finalize(() => this.salvando.set(false))).subscribe({
-      next: (tcc) => this.router.navigate(['/tccs', tcc.id]),
-      error: (e) => this.erroEnvio.set(mensagemDeErro(e)),
+      next: (tcc) => {
+        this.toast.sucesso(id ? 'Alterações salvas.' : 'TCC cadastrado com sucesso.');
+        this.router.navigate(['/tccs', tcc.id]);
+      },
+      error: (e) => {
+        this.erroEnvio.set(mensagemDeErro(e));
+        this.toast.erro('Não foi possível salvar o TCC.');
+      },
     });
   }
 }
