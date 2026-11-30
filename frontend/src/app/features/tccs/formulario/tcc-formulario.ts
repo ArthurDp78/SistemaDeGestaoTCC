@@ -19,6 +19,7 @@ import { TccService } from '../../../core/services/tcc.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
 import { PageHeader } from '../../../shared/page-header/page-header';
+import { OpcaoBusca, SelecaoBusca } from '../../../shared/selecao-busca/selecao-busca';
 
 /** Tamanho máximo aceito para o PDF no cliente (o backend não impõe limite). */
 export const TAMANHO_MAXIMO_PDF = 20 * 1024 * 1024;
@@ -37,7 +38,7 @@ export function validarPdf(arquivo: File): string | null {
 
 @Component({
   selector: 'app-tcc-formulario',
-  imports: [ReactiveFormsModule, RouterLink, EstadoLista, PageHeader],
+  imports: [ReactiveFormsModule, RouterLink, EstadoLista, PageHeader, SelecaoBusca],
   templateUrl: './tcc-formulario.html',
   styleUrl: './tcc-formulario.scss',
 })
@@ -70,6 +71,13 @@ export class TccFormulario {
   protected readonly erroCarga = signal<string | null>(null);
   protected readonly salvando = signal(false);
   protected readonly erroEnvio = signal<string | null>(null);
+
+  protected readonly opcoesAlunos = computed<OpcaoBusca[]>(() =>
+    (this.refs()?.alunos ?? []).map((a) => ({ valor: a.id, rotulo: a.nome, detalhe: a.matricula })),
+  );
+  protected readonly opcoesProfessores = computed<OpcaoBusca[]>(() =>
+    (this.refs()?.professores ?? []).map((p) => ({ valor: p.id, rotulo: p.nome })),
+  );
 
   protected readonly arquivo = signal<File | null>(null);
   protected readonly erroArquivo = signal<string | null>(null);
