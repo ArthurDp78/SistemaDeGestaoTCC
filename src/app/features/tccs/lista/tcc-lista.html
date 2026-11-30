@@ -16,7 +16,7 @@
       id="filtro-status"
       class="select"
       [value]="filtroStatus()"
-      (change)="filtroStatus.set($any($event.target).value)"
+      (change)="filtrar('status', $any($event.target).value)"
     >
       <option value="">Todos</option>
       @for (o of statusOpcoes; track o.valor) {
@@ -30,7 +30,7 @@
       id="filtro-tipo"
       class="select"
       [value]="filtroTipo()"
-      (change)="filtroTipo.set($any($event.target).value)"
+      (change)="filtrar('tipo', $any($event.target).value)"
     >
       <option value="">Todos</option>
       @for (o of tipoOpcoes; track o.valor) {
@@ -68,7 +68,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (tcc of filtrados(); track tcc.id) {
+          @for (tcc of visiveis(); track tcc.id) {
             <tr>
               <td class="titulo">
                 <a [routerLink]="['/tccs', tcc.id]">{{ tcc.titulo }}</a>
@@ -95,5 +95,6 @@
         </tbody>
       </table>
     </div>
+    <app-paginacao [total]="filtrados().length" [tamanho]="tamanhoPagina" [(pagina)]="pagina" />
   </app-estado-lista>
 </section>
