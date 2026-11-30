@@ -1,4 +1,4 @@
-<app-page-header [titulo]="tcc()?.titulo ?? 'Detalhes do TCC'" subtitulo="Informações completas do trabalho.">
+<app-page-header rotulo="Trabalho" [titulo]="tcc()?.titulo ?? 'Detalhes do TCC'" subtitulo="Informações completas do trabalho.">
   <a class="btn" routerLink="/tccs">← Voltar</a>
   @if (tcc(); as t) {
     <a class="btn" [routerLink]="['/tccs', t.id, 'editar']">Editar</a>

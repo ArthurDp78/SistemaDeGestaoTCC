@@ -2,6 +2,7 @@ import { Component, inject, input, output, signal } from '@angular/core';
 import { mensagemDeErro } from '../../../core/http/api-error';
 import { STATUS_OPCOES, StatusTcc, Tcc } from '../../../core/models/tcc.model';
 import { TccService } from '../../../core/services/tcc.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 /**
  * Seletor de status do TCC. Ao escolher uma nova opção, envia um PATCH ao
@@ -86,6 +87,7 @@ import { TccService } from '../../../core/services/tcc.service';
 })
 export class StatusEditor {
   private readonly service = inject(TccService);
+  private readonly toast = inject(ToastService);
 
   readonly tcc = input.required<Tcc>();
   /** Emitido com o TCC retornado pelo backend após a alteração. */
@@ -106,12 +108,14 @@ export class StatusEditor {
     this.service.alterarStatus(this.tcc().id, novo).subscribe({
       next: (atualizado) => {
         this.salvando.set(false);
+        this.toast.sucesso(`Status alterado para “${atualizado.status_display}”.`);
         this.alterado.emit(atualizado);
       },
       error: (e) => {
         seletor.value = this.tcc().status;
         this.salvando.set(false);
         this.erro.set(mensagemDeErro(e));
+        this.toast.erro('Não foi possível alterar o status.');
       },
     });
   }

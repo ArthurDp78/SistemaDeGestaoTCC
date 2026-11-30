@@ -4,7 +4,9 @@ import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { mensagemDeErro } from '../../../core/http/api-error';
 import { Tcc } from '../../../core/models/tcc.model';
 import { ReferenciasService, Referencias, indexar } from '../../../core/services/referencias.service';
+import { ConfirmacaoService } from '../../../core/services/confirmacao.service';
 import { TccService } from '../../../core/services/tcc.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { StatusEditor } from '../status-editor/status-editor';
@@ -19,6 +21,8 @@ export class TccDetalhe {
   private readonly tccService = inject(TccService);
   private readonly referencias = inject(ReferenciasService);
   private readonly router = inject(Router);
+  private readonly confirmacao = inject(ConfirmacaoService);
+  private readonly toast = inject(ToastService);
 
   /** Parâmetro de rota `:id` (via `withComponentInputBinding`). */
   readonly id = input.required<string>();
@@ -75,9 +79,18 @@ export class TccDetalhe {
     this.tcc.set(tcc);
   }
 
-  protected excluir(): void {
+  protected async excluir(): Promise<void> {
     const tcc = this.tcc();
-    if (!tcc || !confirm(`Excluir o TCC "${tcc.titulo}"? Esta ação não pode ser desfeita.`)) {
+    if (!tcc) {
+      return;
+    }
+    const confirmado = await this.confirmacao.confirmar({
+      titulo: 'Excluir este TCC?',
+      mensagem: `"${tcc.titulo}" será removido definitivamente. Esta ação não pode ser desfeita.`,
+      confirmar: 'Excluir',
+      perigo: true,
+    });
+    if (!confirmado) {
       return;
     }
     this.excluindo.set(true);
@@ -86,7 +99,10 @@ export class TccDetalhe {
       .remover(tcc.id)
       .pipe(finalize(() => this.excluindo.set(false)))
       .subscribe({
-        next: () => this.router.navigate(['/tccs']),
+        next: () => {
+          this.toast.sucesso('TCC excluído.');
+          this.router.navigate(['/tccs']);
+        },
         error: (e) => this.erroExclusao.set(mensagemDeErro(e)),
       });
   }
