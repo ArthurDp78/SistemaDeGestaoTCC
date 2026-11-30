@@ -17,6 +17,10 @@ export interface Coluna<T> {
   destaque?: boolean;
   /** Alinha à direita (colunas numéricas). */
   numerica?: boolean;
+  /** Mostra um avatar com as iniciais ao lado do texto (colunas de nome de pessoa). */
+  avatar?: boolean;
+  /** Transforma a célula em link para a lista de TCCs filtrada (query params). */
+  link?: (item: T) => Record<string, number>;
 }
 
 export interface EntidadeConfig<T extends { id: number }> {
@@ -48,7 +52,7 @@ const alunos: EntidadeConfig<Aluno> = {
   buscaNoServidor: true,
   carregar: (s, busca) => s.alunos(busca),
   colunas: [
-    { titulo: 'Nome', valor: (a) => a.nome, destaque: true },
+    { titulo: 'Nome', valor: (a) => a.nome, destaque: true, avatar: true },
     { titulo: 'Matrícula', valor: (a) => a.matricula },
     {
       titulo: 'Curso',
@@ -58,6 +62,7 @@ const alunos: EntidadeConfig<Aluno> = {
       titulo: 'TCCs',
       valor: (a, c) => contar(c.tccs, (t) => t.aluno === a.id),
       numerica: true,
+      link: (a) => ({ aluno: a.id }),
     },
   ],
 };
@@ -70,7 +75,7 @@ const professores: EntidadeConfig<Professor> = {
   buscaNoServidor: true,
   carregar: (s, busca) => s.professores(busca),
   colunas: [
-    { titulo: 'Nome', valor: (p) => p.nome, destaque: true },
+    { titulo: 'Nome', valor: (p) => p.nome, destaque: true, avatar: true },
     {
       titulo: 'Departamento',
       valor: (p, c) => {
@@ -89,6 +94,7 @@ const professores: EntidadeConfig<Professor> = {
       titulo: 'Orientações',
       valor: (p, c) => contar(c.tccs, (t) => t.orientador === p.id),
       numerica: true,
+      link: (p) => ({ orientador: p.id }),
     },
   ],
 };

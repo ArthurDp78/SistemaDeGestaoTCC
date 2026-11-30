@@ -21,3 +21,9 @@
   text-align: right !important;
   font-variant-numeric: tabular-nums;
 }
+
+.pessoa {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
