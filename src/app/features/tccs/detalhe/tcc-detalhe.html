@@ -1,6 +1,16 @@
 <app-page-header [titulo]="tcc()?.titulo ?? 'Detalhes do TCC'" subtitulo="Informações completas do trabalho.">
   <a class="btn" routerLink="/tccs">← Voltar</a>
+  @if (tcc(); as t) {
+    <a class="btn" [routerLink]="['/tccs', t.id, 'editar']">Editar</a>
+    <button type="button" class="btn btn--danger" [disabled]="excluindo()" (click)="excluir()">
+      {{ excluindo() ? 'Excluindo…' : 'Excluir' }}
+    </button>
+  }
 </app-page-header>
+
+@if (erroExclusao()) {
+  <div class="alert alert--error" role="alert">{{ erroExclusao() }}</div>
+}
 
 <app-estado-lista [carregando]="carregando()" [erro]="erro()">
   @if (tcc(); as t) {

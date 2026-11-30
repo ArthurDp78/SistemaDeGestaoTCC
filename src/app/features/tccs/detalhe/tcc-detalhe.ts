@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { mensagemDeErro } from '../../../core/http/api-error';
 import { Tcc } from '../../../core/models/tcc.model';
@@ -18,6 +18,7 @@ import { StatusEditor } from '../status-editor/status-editor';
 export class TccDetalhe {
   private readonly tccService = inject(TccService);
   private readonly referencias = inject(ReferenciasService);
+  private readonly router = inject(Router);
 
   /** Parâmetro de rota `:id` (via `withComponentInputBinding`). */
   readonly id = input.required<string>();
@@ -26,6 +27,8 @@ export class TccDetalhe {
   private readonly refs = signal<Referencias | null>(null);
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
+  protected readonly excluindo = signal(false);
+  protected readonly erroExclusao = signal<string | null>(null);
 
   private readonly alunos = computed(() => indexar(this.refs()?.alunos ?? []));
   private readonly professores = computed(() => indexar(this.refs()?.professores ?? []));
@@ -70,5 +73,21 @@ export class TccDetalhe {
 
   protected atualizar(tcc: Tcc): void {
     this.tcc.set(tcc);
+  }
+
+  protected excluir(): void {
+    const tcc = this.tcc();
+    if (!tcc || !confirm(`Excluir o TCC "${tcc.titulo}"? Esta ação não pode ser desfeita.`)) {
+      return;
+    }
+    this.excluindo.set(true);
+    this.erroExclusao.set(null);
+    this.tccService
+      .remover(tcc.id)
+      .pipe(finalize(() => this.excluindo.set(false)))
+      .subscribe({
+        next: () => this.router.navigate(['/tccs']),
+        error: (e) => this.erroExclusao.set(mensagemDeErro(e)),
+      });
   }
 }
