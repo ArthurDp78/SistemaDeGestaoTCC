@@ -1,0 +1,56 @@
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.indicador {
+  display: grid;
+  gap: 4px;
+  border-left: 4px solid var(--primary);
+
+  strong {
+    font-size: 2rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--a0 {
+    border-left-color: var(--warning);
+  }
+
+  &--a1 {
+    border-left-color: var(--info);
+  }
+
+  &--a2 {
+    border-left-color: var(--success);
+  }
+
+  &--a3 {
+    border-left-color: var(--danger);
+  }
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+
+  &--larga {
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  }
+
+  h2 {
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .grade,
+  .grade--larga {
+    grid-template-columns: 1fr;
+  }
+}
