@@ -77,6 +77,21 @@ export class TccFormulario {
     { campo: 'segundo_membro', rotulo: '2º membro da banca', obrigatorio: true },
   ] as const;
 
+  protected readonly camposObrigatorios = [
+    { rotulo: 'Identificação', campos: ['titulo', 'resumo', 'palavras_chave', 'tipo', 'idioma'] },
+    {
+      rotulo: 'Pessoas',
+      campos: [
+        'aluno',
+        ...this.camposProfessor.filter((item) => item.obrigatorio).map((item) => item.campo),
+      ],
+    },
+  ] as const;
+
+  protected totalPreenchido(campos: readonly (keyof typeof this.form.controls)[]): number {
+    return campos.filter((campo) => this.form.controls[campo].valid).length;
+  }
+
   protected readonly refs = signal<Referencias | null>(null);
   protected readonly carregando = signal(true);
   protected readonly erroCarga = signal<string | null>(null);
