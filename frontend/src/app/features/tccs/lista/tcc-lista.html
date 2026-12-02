@@ -3,6 +3,15 @@
   titulo="Trabalhos de Conclusão de Curso"
   subtitulo="Pesquise, acompanhe o andamento e acesse o PDF de cada trabalho."
 >
+  <button
+    type="button"
+    class="btn"
+    [disabled]="!filtrados().length"
+    [title]="filtrados().length ? 'Exportar ' + contarTccs(filtrados().length) + ' em CSV' : 'Nenhum TCC para exportar'"
+    (click)="exportarCsv()"
+  >
+    Exportar CSV
+  </button>
   <a class="btn btn--primary" routerLink="/tccs/novo">+ Novo TCC</a>
 </app-page-header>
 

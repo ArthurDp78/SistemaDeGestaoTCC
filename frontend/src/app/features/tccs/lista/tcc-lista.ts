@@ -14,6 +14,7 @@ import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { Paginacao, paginar } from '../../../shared/paginacao/paginacao';
 import { StatusEditor } from '../status-editor/status-editor';
+import { baixarCsv, gerarCsv, nomeArquivoCsv } from './exportar-csv';
 
 /** O roteador entrega `undefined` quando o parâmetro não está na URL. */
 const textoOuVazio = (valor: string | undefined): string => valor ?? '';
@@ -253,6 +254,18 @@ export class TccLista {
   /** Substitui na lista o TCC que teve o status alterado. */
   protected substituir(atualizado: Tcc): void {
     this.tccs.update((lista) => lista.map((t) => (t.id === atualizado.id ? atualizado : t)));
+  }
+
+  /** Exporta todos os TCCs filtrados (busca, filtros e ordem atuais), não só a página. */
+  protected exportarCsv(): void {
+    const lista = this.filtrados();
+    const refs = this.refs();
+    if (!lista.length || !refs) {
+      return;
+    }
+    baixarCsv(gerarCsv(lista, refs), nomeArquivoCsv(new Date()));
+    const um = lista.length === 1;
+    this.toast.sucesso(`${contarTccs(lista.length)} ${um ? 'exportado' : 'exportados'} em CSV.`);
   }
 
   protected nomeAluno(tcc: Tcc): string {
