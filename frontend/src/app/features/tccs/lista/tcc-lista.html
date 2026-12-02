@@ -34,6 +34,34 @@
     </select>
   </label>
   <label class="barra__select">
+    <span class="sr-only">Semestre de defesa</span>
+    <select class="select" [value]="semestre()" (change)="definirSemestre($any($event.target).value)">
+      <option value="">Todos os semestres</option>
+      @for (o of semestreOpcoes; track o.valor) {
+        <option [value]="o.valor" [selected]="semestre() === o.valor">{{ o.rotulo }}</option>
+      }
+      <option [value]="semSemestre" [selected]="semestre() === semSemestre">Sem semestre definido</option>
+    </select>
+  </label>
+  <label class="barra__select">
+    <span class="sr-only">Idioma</span>
+    <select class="select" [value]="idioma()" (change)="definirIdioma($any($event.target).value)">
+      <option value="">Todos os idiomas</option>
+      @for (o of idiomaOpcoes; track o.valor) {
+        <option [value]="o.valor" [selected]="idioma() === o.valor">{{ o.rotulo }}</option>
+      }
+    </select>
+  </label>
+  <label class="barra__select">
+    <span class="sr-only">Curso do aluno</span>
+    <select class="select" (change)="definirCurso($any($event.target).value)">
+      <option value="">Todos os cursos</option>
+      @for (c of cursos(); track c.id) {
+        <option [value]="c.id" [selected]="curso() === c.id">{{ c.nome }}</option>
+      }
+    </select>
+  </label>
+  <label class="barra__select">
     <span class="sr-only">Ordenar por</span>
     <select class="select" [value]="ordem()" (change)="definirOrdem($any($event.target).value)">
       @for (o of ordens; track o.valor) {
