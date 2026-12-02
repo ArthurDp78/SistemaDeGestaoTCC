@@ -63,15 +63,37 @@
     mensagemVazia="Nenhum TCC encontrado."
   >
     <p class="contagem muted" aria-live="polite">
+      <input
+        type="checkbox"
+        class="marcar"
+        aria-label="Selecionar todos os TCCs desta página"
+        [checked]="paginaToda()"
+        [indeterminate]="paginaParcial()"
+        [disabled]="aplicando()"
+        (change)="alternarPagina()"
+      />
       {{ filtrados().length }} {{ filtrados().length === 1 ? 'trabalho' : 'trabalhos' }}
       @if (temFiltro()) {
         · <button type="button" class="link" (click)="limparFiltros()">limpar filtros</button>
+      }
+      @if (podeSelecionarTodos()) {
+        · <button type="button" class="link" (click)="selecionarTodos()">
+          selecionar todos os {{ filtrados().length }}
+        </button>
       }
     </p>
 
     <ul class="registros">
       @for (tcc of visiveis(); track tcc.id) {
-        <li class="registro">
+        <li class="registro" [class.registro--marcado]="selecionados().has(tcc.id)">
+          <input
+            type="checkbox"
+            class="marcar"
+            [attr.aria-label]="'Selecionar ' + tcc.titulo"
+            [checked]="selecionados().has(tcc.id)"
+            [disabled]="aplicando()"
+            (change)="alternar(tcc.id)"
+          />
           <app-avatar [nome]="nomeAluno(tcc)" [tamanho]="40" />
 
           <div class="registro__corpo">
@@ -122,3 +144,36 @@
     />
   </app-estado-lista>
 </section>
+
+@if (selecao().length) {
+  <section class="lote" aria-label="Ações em lote">
+    <strong aria-live="polite">
+      {{ selecao().length }} {{ selecao().length === 1 ? 'selecionado' : 'selecionados' }}
+    </strong>
+    <label class="lote__campo">
+      <span>Mudar status para</span>
+      <select
+        class="select"
+        [value]="novoStatus()"
+        [disabled]="aplicando()"
+        (change)="novoStatus.set($any($event.target).value)"
+      >
+        <option value="" disabled [selected]="novoStatus() === ''">Escolha…</option>
+        @for (o of statusOpcoes; track o.valor) {
+          <option [value]="o.valor" [selected]="novoStatus() === o.valor">{{ o.rotulo }}</option>
+        }
+      </select>
+    </label>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [disabled]="!novoStatus() || aplicando()"
+      (click)="aplicarStatus()"
+    >
+      {{ aplicando() ? 'Aplicando…' : 'Aplicar' }}
+    </button>
+    <button type="button" class="link" [disabled]="aplicando()" (click)="limparSelecao()">
+      Limpar seleção
+    </button>
+  </section>
+}

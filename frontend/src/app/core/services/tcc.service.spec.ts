@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { TccPayload } from '../models/tcc.model';
-import { TccService, montarFormData } from './tcc.service';
+import { CONCORRENCIA_LOTE, ResultadoLote, TccService, montarFormData } from './tcc.service';
 
 const PAYLOAD: TccPayload = {
   titulo: 'Um título',
@@ -138,5 +138,56 @@ describe('TccService · arquivo', () => {
     const req = http.expectOne(url);
     expect(req.request.responseType).toBe('blob');
     req.flush(new Blob(['%PDF']));
+  });
+});
+
+describe('TccService · status em lote', () => {
+  let service: TccService;
+  let http: HttpTestingController;
+  const base = `${environment.apiUrl}/tccs`;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(TccService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('envia um PATCH por TCC e separa sucessos de falhas', () => {
+    let resultado: ResultadoLote | undefined;
+    service.alterarStatusEmLote([1, 2, 3], '2').subscribe((r) => (resultado = r));
+
+    http.expectOne(`${base}/1/`).flush({ id: 1, status: '2' });
+    http
+      .expectOne(`${base}/2/`)
+      .flush({ status: ['"9" não é um escolha válido.'] }, { status: 400, statusText: 'Bad Request' });
+    const req3 = http.expectOne(`${base}/3/`);
+    expect(req3.request.body).toEqual({ status: '2' });
+    req3.flush({ id: 3, status: '2' });
+
+    expect(resultado?.atualizados.map((t) => t.id)).toEqual([1, 3]);
+    expect(resultado?.falhas).toEqual([{ id: 2, erro: 'Status: "9" não é um escolha válido.' }]);
+  });
+
+  it(`mantém no máximo ${CONCORRENCIA_LOTE} requisições em andamento`, () => {
+    let resultado: ResultadoLote | undefined;
+    service.alterarStatusEmLote([1, 2, 3, 4, 5, 6], '1').subscribe((r) => (resultado = r));
+
+    const primeiras = http.match(() => true);
+    expect(primeiras.length).toBe(CONCORRENCIA_LOTE);
+
+    // Ao terminar uma, só então a próxima da fila é enviada.
+    primeiras[0].flush({ id: 1 });
+    const quinta = http.match(() => true);
+    expect(quinta.map((r) => r.request.url)).toEqual([`${base}/5/`]);
+
+    [...primeiras.slice(1), ...quinta].forEach((r) => r.flush({ id: 0 }));
+    http.expectOne(`${base}/6/`).flush({ id: 6 });
+
+    expect(resultado?.atualizados.length).toBe(6);
+    expect(resultado?.falhas).toEqual([]);
   });
 });
