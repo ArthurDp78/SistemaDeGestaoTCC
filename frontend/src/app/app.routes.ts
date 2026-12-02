@@ -44,6 +44,17 @@ export const routes: Routes = [
   listagemDe('departamentos', 'Departamentos'),
   listagemDe('unidades-academicas', 'Unidades Acadêmicas'),
   {
+    path: 'professores/:id',
+    title: 'Perfil · Gestão de TCCs',
+    loadComponent: () =>
+      import('./features/perfis/perfil-professor').then((m) => m.PerfilProfessor),
+  },
+  {
+    path: 'alunos/:id',
+    title: 'Perfil · Gestão de TCCs',
+    loadComponent: () => import('./features/perfis/perfil-aluno').then((m) => m.PerfilAluno),
+  },
+  {
     path: '**',
     title: 'Página não encontrada · Gestão de TCCs',
     loadComponent: () =>

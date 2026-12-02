@@ -27,3 +27,13 @@
   align-items: center;
   gap: 12px;
 }
+
+.acoes {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right !important;
+
+  .btn + .btn {
+    margin-left: 6px;
+  }
+}

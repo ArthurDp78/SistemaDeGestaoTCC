@@ -53,4 +53,9 @@ export class ApiService {
   obterRota<T>(caminho: string): Observable<T> {
     return this.http.get<T>(`${this.base}/${caminho}/`);
   }
+
+  /** Baixa um arquivo (URL absoluta, ex.: o PDF em `/media/`) como `Blob`. */
+  obterArquivo(url: string): Observable<Blob> {
+    return this.http.get(url, { responseType: 'blob' });
+  }
 }

@@ -1,4 +1,13 @@
-<app-page-header rotulo="Cadastros" [titulo]="config().titulo" [subtitulo]="config().subtitulo" />
+<app-page-header rotulo="Cadastros" [titulo]="config().titulo" [subtitulo]="config().subtitulo">
+  <button
+    type="button"
+    class="btn btn--primary"
+    [disabled]="!contexto()"
+    (click)="emEdicao.set(null)"
+  >
+    + Nov{{ config().feminino ? 'a' : 'o' }} {{ config().singular }}
+  </button>
+</app-page-header>
 
 <section class="card filtros" aria-label="Busca">
   <div class="field">
@@ -22,6 +31,7 @@
             @for (c of config().colunas; track c.titulo) {
               <th [class.numerica]="c.numerica">{{ c.titulo }}</th>
             }
+            <th class="acoes"><span class="sr-only">Ações</span></th>
           </tr>
         </thead>
         <tbody>
@@ -35,8 +45,14 @@
                   @if (config().colunas[$index].avatar) {
                     <span class="pessoa">
                       <app-avatar [nome]="'' + celula.valor" [tamanho]="32" />
-                      {{ celula.valor }}
+                      @if (celula.perfil) {
+                        <a [routerLink]="celula.perfil" title="Ver o perfil">{{ celula.valor }}</a>
+                      } @else {
+                        {{ celula.valor }}
+                      }
                     </span>
+                  } @else if (celula.perfil) {
+                    <a [routerLink]="celula.perfil" title="Ver o perfil">{{ celula.valor }}</a>
                   } @else if (celula.link) {
                     <a [routerLink]="['/tccs']" [queryParams]="celula.link" title="Ver os TCCs">
                       {{ celula.valor }}
@@ -46,6 +62,25 @@
                   }
                 </td>
               }
+              <td class="acoes">
+                <button
+                  type="button"
+                  class="btn btn--sm"
+                  [attr.aria-label]="'Editar ' + linha.item['nome']"
+                  (click)="emEdicao.set(linha.item)"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--sm btn--danger"
+                  [attr.aria-label]="'Excluir ' + linha.item['nome']"
+                  [disabled]="excluindo() === linha.id"
+                  (click)="excluir(linha.item)"
+                >
+                  {{ excluindo() === linha.id ? 'Excluindo…' : 'Excluir' }}
+                </button>
+              </td>
             </tr>
           }
         </tbody>
@@ -54,3 +89,13 @@
     <app-paginacao [total]="linhas().length" [tamanho]="tamanhoPagina" [(pagina)]="pagina" />
   </app-estado-lista>
 </section>
+
+@if (emEdicao() !== undefined && contexto(); as ctx) {
+  <app-entidade-formulario
+    [config]="config()"
+    [refs]="ctx.refs"
+    [item]="emEdicao() ?? null"
+    (salvo)="aoSalvar()"
+    (fechado)="emEdicao.set(undefined)"
+  />
+}

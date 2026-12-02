@@ -385,3 +385,67 @@ a {
     animation: none !important;
   }
 }
+
+/* ---------- Impressão ----------
+   No papel vale sempre a paleta clara (fundo branco, texto preto), mesmo que a
+   tela esteja no tema escuro. Os `!important` vencem os estilos encapsulados
+   dos componentes (que têm seletores mais específicos). */
+@media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f2f2f2;
+    --border: #bfbfbf;
+    --text: #000000;
+    --text-muted: #404040;
+    --primary: #000000;
+    --primary-soft: #f2f2f2;
+    --accent: #000000;
+    --accent-soft: #f2f2f2;
+    --success: #1d6b43;
+    --success-soft: #ffffff;
+    --warning: #8a5a00;
+    --warning-soft: #ffffff;
+    --info: #2a5a8f;
+    --info-soft: #ffffff;
+    --danger: #a3302a;
+    --danger-soft: #ffffff;
+    --shadow: none;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .sidebar,
+  .topbar,
+  .scrim,
+  app-toasts,
+  app-confirmacao,
+  app-migalhas,
+  app-status-editor,
+  .btn {
+    display: none !important;
+  }
+
+  .shell {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  .content {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  a {
+    color: var(--text);
+    text-decoration: none;
+  }
+}

@@ -1,0 +1,60 @@
+<app-migalhas [itens]="migalhas()" />
+
+<app-estado-lista [carregando]="carregando()" [erro]="erro()">
+  <div class="perfil">
+  @if (aluno(); as a) {
+    <app-page-header rotulo="Aluno(a)" [titulo]="a.nome" [subtitulo]="subtitulo()" />
+
+    <section class="card ficha">
+      <app-avatar [nome]="a.nome" [tamanho]="56" />
+      <dl>
+        <dt>Matrícula</dt>
+        <dd>{{ a.matricula }}</dd>
+        <dt>Curso</dt>
+        <dd>
+          @if (curso(); as c) {
+            {{ c.nome }} ({{ c.sigla }})
+          } @else {
+            —
+          }
+        </dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>TCCs</h2>
+      @if (trabalhos().length) {
+        <ul class="trabalhos">
+          @for (t of trabalhos(); track t.id) {
+            <li>
+              <div class="trabalhos__info">
+                <a [routerLink]="['/tccs', t.id]" class="trabalhos__titulo">{{ t.titulo }}</a>
+                <small class="muted">
+                  Orientador(a):
+                  @if (professor(t.orientador); as o) {
+                    <a [routerLink]="['/professores', o.id]">{{ o.nome }}</a>
+                  } @else {
+                    —
+                  }
+                  @if (t.semestre_letivo_defesa) {
+                    · Defesa {{ t.semestre_letivo_defesa }}
+                  }
+                </small>
+              </div>
+              <span [class]="'badge badge--' + t.status">{{ t.status_display }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Este aluno ainda não tem TCC cadastrado.</p>
+      }
+    </section>
+  } @else {
+    <app-page-header rotulo="Aluno(a)" titulo="Aluno não encontrado" />
+    <section class="card nao-encontrado">
+      <p>Não existe aluno cadastrado com o identificador “{{ id() }}”.</p>
+      <a class="btn btn--primary" routerLink="/alunos">Voltar para alunos</a>
+    </section>
+  }
+  </div>
+</app-estado-lista>
