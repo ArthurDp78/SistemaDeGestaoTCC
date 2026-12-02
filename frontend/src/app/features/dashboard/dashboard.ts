@@ -42,34 +42,17 @@ export function maiorEntrada(contagem: Contagem): { nome: string; valor: number 
 export class Dashboard {
   private readonly service = inject(TccService);
 
-  protected readonly coresStatus = CORES_STATUS;
-
   protected readonly dados = signal<Estatisticas | null>(null);
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
 
-  /** Frase-resumo do andamento geral (aprovação entre os já avaliados). */
-  protected readonly resumo = computed(() => {
-    const d = this.dados();
-    if (!d) {
-      return '';
-    }
-    const status = (nome: string) => d.por_status[nome] ?? 0;
-    const aprovados = status('Aprovado');
-    const avaliados = aprovados + status('Reprovado');
-    const andamento = status('Em Elaboração') + status('Enviado');
-    const partes: string[] = [];
-    if (avaliados > 0) {
-      const taxa = Math.round((aprovados / avaliados) * 100);
-      partes.push(`Entre os ${avaliados} trabalhos já avaliados, ${taxa}% foram aprovados.`);
-    }
-    if (andamento > 0) {
-      partes.push(
-        `${andamento} ${andamento === 1 ? 'segue' : 'seguem'} em andamento, entre elaboração e envio.`,
-      );
-    }
-    return partes.join(' ');
-  });
+  protected readonly indicadores = computed(() =>
+    Object.entries(CORES_STATUS).map(([rotulo, cor]) => ({
+      rotulo,
+      cor,
+      valor: this.dados()?.por_status[rotulo] ?? 0,
+    })),
+  );
 
   protected readonly destaques = computed(() => {
     const d = this.dados();
