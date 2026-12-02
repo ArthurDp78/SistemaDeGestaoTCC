@@ -1,61 +1,38 @@
-<div class="shell" [class.shell--aberto]="menuAberto()">
+<div class="shell" (keydown.escape)="menuAberto.set(false)" [class.shell--aberto]="menuAberto()">
   <header class="topbar">
-    <button
-      type="button"
-      class="topbar__menu"
-      aria-label="Abrir menu"
-      [attr.aria-expanded]="menuAberto()"
-      aria-controls="menu-lateral"
-      (click)="alternarMenu()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18 M3 12h18 M3 18h18" /></svg>
-    </button>
-    <strong>Gestão de TCCs</strong>
-  </header>
-
-  <aside class="sidebar" id="menu-lateral">
-    <a class="brand" routerLink="/">
-      <img class="brand__logo" src="favicon.svg" alt="" width="40" height="40" />
-      <span>
+    <div class="topbar__interno">
+      <button
+        type="button"
+        class="topbar__menu btn"
+        [attr.aria-expanded]="menuAberto()"
+        [attr.aria-label]="menuAberto() ? 'Fechar menu' : 'Abrir menu'"
+        aria-controls="menu-principal"
+        (click)="alternarMenu()"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h18 M3 12h18 M3 18h18" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </button>
+      <a class="brand" routerLink="/dashboard">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <rect x="1" y="1" width="20" height="20" fill="#111214" />
+          <path d="M5 6.5h12 M5 11h8 M5 15h10" stroke="white" stroke-width="2" />
+        </svg>
         <strong>Gestão de TCCs</strong>
-        <small>Trabalhos de conclusão</small>
-      </span>
-    </a>
-
-    <nav aria-label="Navegação principal">
-      <ul>
-        @for (item of principal; track item.rota) {
-          <li>
-            <a [routerLink]="item.rota" routerLinkActive="ativo">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icone" /></svg>
-              {{ item.rotulo }}
-            </a>
-          </li>
+        <small>GAC116</small>
+      </a>
+      <nav id="menu-principal" aria-label="Navegação principal">
+        @for (item of navegacao; track item.rota) {
+          <a [routerLink]="item.rota" routerLinkActive="ativo" ariaCurrentWhenActive="page">{{
+            item.rotulo
+          }}</a>
         }
-      </ul>
-      <p class="nav-titulo">Cadastros</p>
-      <ul>
-        @for (item of cadastros; track item.rota) {
-          <li>
-            <a [routerLink]="item.rota" routerLinkActive="ativo">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icone" /></svg>
-              {{ item.rotulo }}
-            </a>
-          </li>
-        }
-      </ul>
-    </nav>
-
-    <p class="rodape">GAC116 · Programação Web<br />Universidade Federal de Lavras</p>
-  </aside>
-
-  <button
-    type="button"
-    class="scrim"
-    aria-label="Fechar menu"
-    tabindex="-1"
-    (click)="menuAberto.set(false)"
-  ></button>
+      </nav>
+      <a class="btn btn--primary novo" routerLink="/tccs/novo"
+        ><span aria-hidden="true">+</span> Novo TCC</a
+      >
+    </div>
+  </header>
 
   <main class="content">
     <router-outlet />

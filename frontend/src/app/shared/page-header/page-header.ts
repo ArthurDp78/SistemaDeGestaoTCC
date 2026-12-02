@@ -24,24 +24,28 @@ import { Component, input } from '@angular/core';
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
+      padding-bottom: 26px;
       margin-bottom: 24px;
+      border-bottom: 1px solid var(--text);
     }
     .rotulo {
-      margin-bottom: 4px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--text-muted);
     }
     h1 + p {
-      margin-top: 4px;
+      margin-top: 8px;
       max-width: 60ch;
     }
     .acoes {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
+      align-items: center;
     }
   `,
 })
