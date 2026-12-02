@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 /**
  * Alterna entre os estados de uma tela (carregando, erro, vazio) e o conteúdo
@@ -12,11 +12,12 @@ import { Component, input } from '@angular/core';
         <span class="sr-only">Carregando…</span>
         @for (linha of linhas; track linha) {
           <div class="esqueleto__linha" aria-hidden="true">
-            <span class="bloco bloco--circulo"></span>
             <span class="esqueleto__texto">
               <span class="bloco" [style.width.%]="70 - linha * 8"></span>
               <span class="bloco bloco--fino" [style.width.%]="45 + linha * 4"></span>
             </span>
+            <span class="bloco bloco--fino bloco--coluna"></span>
+            <span class="bloco bloco--fino bloco--coluna"></span>
           </div>
         }
       </div>
@@ -27,8 +28,13 @@ import { Component, input } from '@angular/core';
           <path d="M12 8v5 M12 16.5v.01" />
         </svg>
         <div>
-          <strong>Não foi possível carregar</strong>
+          <strong>Não foi possível carregar os dados</strong>
           <p>{{ erro() }}</p>
+          @if (repetir()) {
+            <button type="button" class="btn" (click)="tentarNovamente.emit()">
+              Tentar novamente
+            </button>
+          }
         </div>
       </div>
     } @else if (vazio()) {
@@ -49,13 +55,15 @@ import { Component, input } from '@angular/core';
   styles: `
     .esqueleto {
       display: grid;
-      gap: 20px;
-      padding: 24px 20px;
+      background: var(--surface);
     }
     .esqueleto__linha {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 12% 15%;
       align-items: center;
       gap: 16px;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
     }
     .esqueleto__texto {
       display: grid;
@@ -65,19 +73,18 @@ import { Component, input } from '@angular/core';
     .bloco {
       display: block;
       height: 14px;
-      border-radius: 6px;
-      background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+      border-radius: 0;
+      background: linear-gradient(
+        90deg,
+        var(--surface-2) 25%,
+        var(--border) 50%,
+        var(--surface-2) 75%
+      );
       background-size: 200% 100%;
       animation: brilho 1.4s ease-in-out infinite;
     }
     .bloco--fino {
       height: 10px;
-    }
-    .bloco--circulo {
-      flex: none;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
     }
     @keyframes brilho {
       to {
@@ -89,9 +96,10 @@ import { Component, input } from '@angular/core';
       gap: 14px;
       align-items: flex-start;
       padding: 18px 20px;
-      border: 1px solid var(--danger);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--danger);
       border-radius: var(--radius);
-      background: var(--danger-soft);
+      background: var(--surface);
       color: var(--danger);
     }
     .erro svg {
@@ -108,7 +116,12 @@ import { Component, input } from '@angular/core';
       color: var(--text);
       font-size: 0.9rem;
     }
+    .erro .btn {
+      margin-top: 12px;
+    }
     .vazio {
+      background: var(--surface);
+      border: 1px dashed var(--border-control);
       display: grid;
       justify-items: center;
       gap: 6px;
@@ -135,6 +148,8 @@ import { Component, input } from '@angular/core';
 })
 export class EstadoLista {
   readonly carregando = input(false);
+  readonly repetir = input(false);
+  readonly tentarNovamente = output<void>();
   readonly erro = input<string | null>(null);
   readonly vazio = input(false);
   readonly mensagemVazia = input('Nenhum registro encontrado.');

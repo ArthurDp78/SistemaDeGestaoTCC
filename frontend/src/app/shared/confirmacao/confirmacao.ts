@@ -5,10 +5,16 @@ import { ConfirmacaoService } from '../../core/services/confirmacao.service';
 @Component({
   selector: 'app-confirmacao',
   template: `
-    <dialog #dialogo (cancel)="responder(false)" (click)="aoClicarFora($event)">
+    <dialog
+      #dialogo
+      aria-labelledby="confirmacao-titulo"
+      aria-describedby="confirmacao-mensagem"
+      (cancel)="responder(false)"
+      (click)="aoClicarFora($event)"
+    >
       @if (service.pedido(); as p) {
-        <h2>{{ p.titulo }}</h2>
-        <p>{{ p.mensagem }}</p>
+        <h2 id="confirmacao-titulo">{{ p.titulo }}</h2>
+        <p id="confirmacao-mensagem">{{ p.mensagem }}</p>
         <div class="acoes">
           <button type="button" class="btn" (click)="responder(false)">Cancelar</button>
           <button
@@ -29,12 +35,15 @@ import { ConfirmacaoService } from '../../core/services/confirmacao.service';
       width: min(440px, calc(100vw - 32px));
       padding: 24px;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-top: 3px solid var(--text);
       background: var(--surface);
       color: var(--text);
     }
     dialog::backdrop {
-      background: rgb(10 14 30 / 55%);
+      background: rgb(17 18 20 / 45%);
+    }
+    h2 {
+      font-size: 20px;
     }
     p {
       margin: 8px 0 20px;

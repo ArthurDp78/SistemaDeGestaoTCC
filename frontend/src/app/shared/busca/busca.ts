@@ -1,6 +1,6 @@
-import { Component, OnInit, input, output, signal } from '@angular/core';
+import { Component, effect, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { Subject, debounceTime } from 'rxjs';
 
 const ATRASO_MS = 300;
 
@@ -77,10 +77,10 @@ const ATRASO_MS = 300;
     }
   `,
 })
-export class Busca implements OnInit {
+export class Busca {
   readonly placeholder = input('Buscar…');
   readonly rotulo = input('Buscar');
-  /** Texto inicial do campo (ex.: termo vindo da URL). */
+  /** Texto sincronizado com a busca da página (por exemplo, o termo na URL). */
   readonly inicial = input('');
 
   /** Termo de busca, emitido após o debounce. */
@@ -90,17 +90,10 @@ export class Busca implements OnInit {
   private readonly entrada$ = new Subject<string>();
 
   constructor() {
+    effect(() => this.valor.set(this.inicial()));
     this.entrada$
-      .pipe(
-        debounceTime(ATRASO_MS),
-        distinctUntilChanged(),
-        takeUntilDestroyed(),
-      )
+      .pipe(debounceTime(ATRASO_MS), takeUntilDestroyed())
       .subscribe((v) => this.termo.emit(v.trim()));
-  }
-
-  ngOnInit(): void {
-    this.valor.set(this.inicial());
   }
 
   protected aoDigitar(texto: string): void {
