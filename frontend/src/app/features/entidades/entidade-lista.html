@@ -12,7 +12,11 @@
 <section class="card filtros" aria-label="Busca">
   <div class="field">
     <label>Buscar</label>
-    <app-busca [rotulo]="'Buscar em ' + config().titulo" [placeholder]="config().placeholderBusca" (termo)="buscar($event)" />
+    <app-busca
+      [rotulo]="'Buscar em ' + config().titulo"
+      [placeholder]="config().placeholderBusca"
+      (termo)="buscar($event)"
+    />
   </div>
 </section>
 
@@ -20,6 +24,8 @@
   <app-estado-lista
     [carregando]="carregando()"
     [erro]="erro()"
+    [repetir]="true"
+    (tentarNovamente)="recarregar()"
     [vazio]="linhas().length === 0"
     [mensagemVazia]="config().mensagemVazia"
   >

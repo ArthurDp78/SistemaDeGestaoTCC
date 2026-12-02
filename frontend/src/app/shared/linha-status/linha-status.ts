@@ -22,13 +22,7 @@ interface Etapa {
           [class.etapa--reprovado]="e.resultado === 'reprovado'"
           [attr.aria-current]="e.estado === 'atual' ? 'step' : null"
         >
-          <span class="ponto" aria-hidden="true">
-            @if (e.estado === 'feito' || e.resultado === 'aprovado') {
-              <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" /></svg>
-            } @else if (e.resultado === 'reprovado') {
-              <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
-            }
-          </span>
+          <span class="ponto" aria-hidden="true"></span>
           <span class="rotulo">{{ e.rotulo }}</span>
         </li>
       }
@@ -42,73 +36,32 @@ interface Etapa {
       padding: 0;
       list-style: none;
     }
+    .linha {
+      gap: 4px;
+    }
     .etapa {
-      position: relative;
       display: grid;
-      justify-items: center;
       gap: 8px;
-      text-align: center;
-      font-size: 0.85rem;
       color: var(--text-muted);
-    }
-    .etapa:not(:first-child)::before {
-      content: '';
-      position: absolute;
-      top: 13px;
-      right: 50%;
-      width: 100%;
-      height: 2px;
-      background: var(--border);
-    }
-    .etapa--feito:not(:first-child)::before,
-    .etapa--atual:not(:first-child)::before {
-      background: var(--primary);
+      font: 12px var(--font-mono);
     }
     .ponto {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border: 2px solid var(--border);
-      border-radius: 50%;
-      background: var(--surface);
+      height: 4px;
+      background: var(--border-control);
     }
-    svg {
-      width: 14px;
-      height: 14px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 3;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .etapa--feito .ponto {
-      border-color: var(--primary);
-      background: var(--primary);
-      color: var(--primary-contrast);
-    }
-    .etapa--atual .ponto {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px var(--primary-soft);
+    .ponto svg {
+      display: none;
     }
     .etapa--atual,
     .etapa--feito {
       color: var(--text);
-      font-weight: 600;
     }
-    .etapa--aprovado .ponto {
-      border-color: var(--success);
-      background: var(--success);
-      color: var(--surface);
-      box-shadow: none;
+    .etapa--atual .ponto,
+    .etapa--feito .ponto {
+      background: var(--text);
     }
     .etapa--reprovado .ponto {
-      border-color: var(--danger);
       background: var(--danger);
-      color: var(--surface);
-      box-shadow: none;
     }
   `,
 })
@@ -118,7 +71,8 @@ export class LinhaStatus {
   protected readonly etapas = computed<Etapa[]>(() => {
     const status = this.status();
     const atual = status === '0' ? 0 : status === '1' ? 1 : 2;
-    const estado = (i: number): EstadoEtapa => (i < atual ? 'feito' : i === atual ? 'atual' : 'pendente');
+    const estado = (i: number): EstadoEtapa =>
+      i < atual ? 'feito' : i === atual ? 'atual' : 'pendente';
     return [
       { rotulo: 'Em elaboração', estado: estado(0), resultado: null },
       { rotulo: 'Enviado', estado: estado(1), resultado: null },

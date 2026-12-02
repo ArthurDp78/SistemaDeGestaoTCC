@@ -1,65 +1,3 @@
-.barra {
-  display: grid;
-  // Busca em linha própria; os cinco selects dividem a linha de baixo.
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.barra__busca {
-  grid-column: 1 / -1;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-
-  &:hover {
-    border-color: var(--primary);
-  }
-
-  &__total {
-    min-width: 22px;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    text-align: center;
-  }
-
-  &--ativo {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: var(--primary-contrast);
-
-    .chip__total {
-      background: rgb(255 255 255 / 20%);
-      color: inherit;
-    }
-  }
-}
-
 .filtro-pessoa {
   display: inline-flex;
   align-items: center;
@@ -109,60 +47,6 @@
   cursor: pointer;
 }
 
-.registros {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.registro {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  border-top: 1px solid var(--border);
-  transition: background 0.12s;
-
-  &:hover {
-    background: var(--surface-2);
-  }
-
-  &__titulo {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--text);
-
-    &:hover {
-      color: var(--accent);
-    }
-  }
-
-  &__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    margin: 4px 0 0;
-    font-size: 0.84rem;
-    color: var(--text-muted);
-  }
-
-  &__lado {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  &__acoes {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-}
-
 .icone {
   display: grid;
   place-items: center;
@@ -193,63 +77,11 @@
 
 /* ---------- Seleção e ações em lote ---------- */
 .marcar {
-  appearance: none;
-  -webkit-appearance: none;
-  display: inline-grid;
-  place-content: center;
-  flex-shrink: 0;
   width: 16px;
   height: 16px;
-  margin: 0 6px 0 0;
-  border: 1.5px solid var(--border);
-  border-radius: 4px;
-  background: transparent;
+  margin: 0;
   vertical-align: middle;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-
-  &::after {
-    content: '';
-    color: var(--primary-contrast);
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
-  }
-
-  &:hover {
-    border-color: var(--primary);
-  }
-
-  &:checked,
-  &:indeterminate {
-    background: var(--primary);
-    border-color: var(--primary);
-  }
-
-  &:checked::after {
-    content: '✓';
-  }
-
-  &:indeterminate::after {
-    content: '–';
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: var(--focus);
-  }
-
-  .registro & {
-    margin: 0;
-  }
-}
-
-.registro--marcado {
-  background: var(--primary-soft);
-
-  &:hover {
-    background: var(--primary-soft);
-  }
 }
 
 .lote {
@@ -284,19 +116,297 @@
   }
 }
 
-@media (max-width: 900px) {
-  // Busca continua em linha própria (regra global acima); selects em duas colunas.
-  .barra {
-    grid-template-columns: 1fr 1fr;
+.total,
+.chip__total,
+.registro__defesa,
+.cabecalho,
+.filtro-rotulo {
+  font-family: var(--font-mono);
+}
+.total {
+  color: var(--text-muted);
+}
+.novo-movel {
+  display: none;
+}
+.total strong {
+  color: var(--text);
+  font: 600 28px var(--font-display);
+}
+
+:host app-page-header {
+  display: block;
+  margin-bottom: -24px;
+}
+.chips {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
+}
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-2);
   }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  &--ativo {
+    border-bottom-color: var(--text);
+    font-weight: 600;
+  }
+}
+.chip__total {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.chip__ponto {
+  width: 7px;
+  height: 7px;
+  background: var(--text);
+  &[data-status='0'] {
+    background: var(--warning);
+  }
+  &[data-status='1'] {
+    background: var(--info);
+  }
+  &[data-status='2'] {
+    background: var(--success);
+  }
+  &[data-status='3'] {
+    background: var(--danger);
+  }
+}
+.acervo {
+  display: grid;
+  grid-template-columns: minmax(185px, 230px) minmax(0, 1fr);
+  gap: 32px;
+}
+.filtros__alternar {
+  display: none;
+}
+.filtros aside {
+  display: grid;
+  gap: 24px;
+}
+.filtros fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.filtros .link {
+  justify-self: start;
+}
+.filtro-rotulo {
+  display: block;
+  padding: 0;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.filtro-opcao {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 36px;
+  cursor: pointer;
+}
+.filtro-opcao input,
+.marcar {
+  accent-color: var(--text);
+  border-radius: 0;
+}
+.filtro-total {
+  margin-left: auto;
+  color: var(--text-muted);
+  font: 12px var(--font-mono);
+}
+.busca-ordem {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.barra__busca {
+  flex: 1;
+  min-width: 0;
+}
 
+.resultado {
+  overflow: visible;
+}
+.tabela-acervo {
+  display: grid;
+  grid-template-columns: 28px minmax(130px, 2fr) minmax(85px, 1fr) minmax(
+      75px,
+      0.8fr
+    ) 62px auto auto;
+  column-gap: 12px;
+}
+.registro {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+
+  &:hover:not(.cabecalho) {
+    background: var(--surface-2);
+  }
+  &--marcado,
+  &--marcado:hover:not(.cabecalho) {
+    background: var(--accent-soft);
+  }
+}
+.cabecalho {
+  background: #f7f7f5;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.registro__titulo {
+  display: inline-block;
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+.registro__defesa {
+  font-size: 12px;
+}
+.registro__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.registro__pdf {
+  text-align: right;
+}
+.lote {
+  background: var(--text);
+  color: var(--surface);
+  .link {
+    color: inherit;
+  }
+  .btn--primary {
+    background: var(--surface);
+    color: var(--text);
+  }
+}
+
+@media (max-width: 1120px) {
+  .acervo {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .filtros__alternar {
+    display: inline-flex;
+  }
+  .filtros:not(.filtros--abertos) {
+    display: none;
+  }
+  .filtros aside {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    padding: 16px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+}
+@media (max-width: 800px) {
+  .tabela-acervo {
+    grid-template-columns: 1fr;
+  }
   .registro {
-    grid-template-columns: auto auto minmax(0, 1fr);
-
-    &__lado {
-      grid-column: 1 / -1;
-      justify-content: space-between;
-      flex-wrap: wrap;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 12px;
+  }
+  .registro__selecao {
+    align-self: start;
+    padding-top: 3px;
+  }
+  .registro__corpo {
+    grid-column: 2 / -1;
+  }
+  .registro__orientacao,
+  .registro__tipo,
+  .registro__defesa {
+    grid-column: 2;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .registro__orientacao::before {
+    content: 'Orient. ';
+  }
+  .registro__status {
+    grid-column: 2;
+  }
+  .registro__pdf {
+    grid-column: 3;
+  }
+  .cabecalho {
+    .registro__orientacao,
+    .registro__tipo,
+    .registro__defesa,
+    .registro__status,
+    .registro__pdf {
+      display: none;
     }
+  }
+}
+@media (max-width: 480px) {
+  .busca-ordem {
+    flex-wrap: wrap;
+  }
+  .barra__busca {
+    flex-basis: calc(100% - 100px);
+  }
+  .chips {
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  :host {
+    display: block;
+    padding-bottom: 60px;
+  }
+  .novo-movel {
+    display: grid;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 4;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .novo-movel .btn {
+    min-height: 48px;
+  }
+  .lote {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .registro__titulo {
+    font-size: 16px;
+    line-height: 1.3;
   }
 }

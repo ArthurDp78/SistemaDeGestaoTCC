@@ -11,13 +11,17 @@ interface Barra {
   selector: 'app-grafico-barras',
   template: `
     @if (barras().length) {
-      <ul class="barras">
+      <ul class="barras" [class.barras--verticais]="vertical()">
         @for (b of barras(); track b.rotulo) {
           <li>
             <span class="rotulo">{{ b.rotulo }}</span>
             <strong>{{ b.valor }}</strong>
             <span class="trilho" aria-hidden="true">
-              <span class="barra" [style.width.%]="b.largura" [style.background]="cor()"></span>
+              <span
+                class="barra"
+                [style.--proporcao.%]="b.largura"
+                [style.background]="cor()"
+              ></span>
             </span>
           </li>
         }
@@ -48,7 +52,6 @@ interface Barra {
       grid-column: 1 / -1;
       display: block;
       height: 8px;
-      border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       overflow: hidden;
@@ -56,7 +59,7 @@ interface Barra {
     .barra {
       display: block;
       height: 100%;
-      border-radius: 999px;
+      width: var(--proporcao);
       transition: width 0.4s ease;
     }
     strong {
@@ -67,6 +70,35 @@ interface Barra {
       margin-top: 10px;
       font-size: 0.8rem;
     }
+    .barras--verticais {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(36px, 1fr);
+      gap: 6px;
+      padding-bottom: 8px;
+      overflow-x: auto;
+    }
+    .barras--verticais li {
+      grid-template: auto 160px auto / 1fr;
+      justify-items: center;
+      align-items: end;
+      font: 11px var(--font-mono);
+    }
+    .barras--verticais .rotulo {
+      grid-row: 3;
+    }
+    .barras--verticais .trilho {
+      grid-row: 2;
+      display: flex;
+      align-items: end;
+      height: 100%;
+      width: 85%;
+      border: 0;
+      background: transparent;
+    }
+    .barras--verticais .barra {
+      width: 100%;
+      height: var(--proporcao);
+    }
   `,
 })
 export class GraficoBarras {
@@ -76,6 +108,7 @@ export class GraficoBarras {
   /** `valor`: maiores primeiro; `rotulo`: ordem alfabética (útil para semestres). */
   readonly ordem = input<'valor' | 'rotulo'>('valor');
   readonly cor = input('var(--chart-1)');
+  readonly vertical = input(false);
 
   private readonly todas = computed(() => Object.entries(this.dados()));
 

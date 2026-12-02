@@ -1,9 +1,15 @@
 <app-migalhas [itens]="migalhas()" />
 
-<app-page-header rotulo="Trabalho" [titulo]="tcc()?.titulo ?? 'Detalhes do TCC'" [subtitulo]="subtitulo()">
+<app-page-header
+  rotulo="Acervo / Ficha do TCC"
+  [titulo]="tcc()?.titulo ?? 'Detalhes do TCC'"
+  [subtitulo]="subtitulo()"
+>
   @if (tcc(); as t) {
-    <button type="button" class="btn" (click)="imprimir()">Imprimir ficha</button>
-    <a class="btn" [routerLink]="['/tccs', t.id, 'editar']">Editar</a>
+    <div class="acoes-ficha">
+      <button type="button" class="btn" (click)="imprimir()">Imprimir ficha</button>
+      <a class="btn btn--primary" [routerLink]="['/tccs', t.id, 'editar']">Editar</a>
+    </div>
     <button type="button" class="btn btn--danger" [disabled]="excluindo()" (click)="excluir()">
       {{ excluindo() ? 'Excluindo…' : 'Excluir' }}
     </button>
@@ -16,40 +22,38 @@
 
 <app-estado-lista [carregando]="carregando()" [erro]="erro()">
   @if (tcc(); as t) {
+    <section class="situacao" aria-label="Situação">
+      <span class="rotulo-tecnico">Situação</span>
+      <app-linha-status [status]="t.status" />
+      <app-status-editor [tcc]="t" (alterado)="atualizar($event)" />
+    </section>
     <div class="grade">
-      <section class="card principal">
-        <app-linha-status [status]="t.status" />
-        <p class="so-impressao status-impresso"><strong>Status:</strong> {{ t.status_display }}</p>
-        <div class="alterar-status">
-          <span class="muted">Alterar status</span>
-          <app-status-editor [tcc]="t" (alterado)="atualizar($event)" />
-        </div>
+      <div class="coluna-principal">
+        <section class="principal">
+          <div class="texto-ficha">
+            <h2>Resumo</h2>
+            <p class="resumo">{{ t.resumo }}</p>
 
-        <hr />
-
-        <h2>Resumo</h2>
-        <p class="resumo">{{ t.resumo }}</p>
-
-        <h2>Palavras-chave</h2>
-        <ul class="chips">
-          @for (p of palavras(); track p) {
-            <li>{{ p }}</li>
-          }
-        </ul>
-
-        @if (previa(); as url) {
-          <hr />
-          <div class="previa" id="previa-pdf">
-            <div class="previa__topo">
-              <h2>Visualização do PDF</h2>
-              <button type="button" class="btn btn--sm" (click)="alternarPrevia()">Fechar</button>
-            </div>
-            <iframe [src]="url" [title]="'PDF: ' + nomeArquivo()"></iframe>
+            <h2>Palavras-chave</h2>
+            <ul class="chips">
+              @for (p of palavras(); track p) {
+                <li>{{ p }}</li>
+              }
+            </ul>
           </div>
-        }
-      </section>
 
-      <aside class="lateral">
+          @if (previa(); as url) {
+            <hr />
+            <div class="previa" id="previa-pdf">
+              <div class="previa__topo">
+                <h2>Visualização do PDF</h2>
+                <button type="button" class="btn btn--sm" (click)="alternarPrevia()">Fechar</button>
+              </div>
+              <iframe [src]="url" [title]="'PDF: ' + nomeArquivo()"></iframe>
+            </div>
+          }
+        </section>
+
         <section
           class="card arquivo"
           [class.arquivo--arrastando]="arrastando()"
@@ -57,11 +61,13 @@
           (dragleave)="arrastando.set(false)"
           (drop)="aoSoltar($event)"
         >
-          <h2>Arquivo</h2>
+          <h2>Documento</h2>
           @if (t.arquivo) {
             <div class="arquivo__info">
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8" />
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8"
+                />
               </svg>
               <span class="arquivo__nome" [title]="nomeArquivo()">{{ nomeArquivo() }}</span>
             </div>
@@ -127,9 +133,10 @@
             <p class="arquivo__erro" role="alert">{{ erroArquivo() }}</p>
           }
         </section>
-
+      </div>
+      <aside class="lateral">
         <section class="card">
-          <h2>Ficha</h2>
+          <h2>Ficha catalográfica</h2>
           <dl>
             <dt>Tipo</dt>
             <dd>{{ t.tipo_display }}</dd>
@@ -167,6 +174,62 @@
         </section>
       </aside>
     </div>
-    <p class="so-impressao rodape-impressao">Ficha impressa em {{ dataImpressao() }}</p>
+    <article class="so-impressao ficha-impressa">
+      <header>
+        <p>Gestão de TCCs · Universidade Federal de Lavras</p>
+        <p>Ficha do trabalho de conclusão</p>
+      </header>
+      <h1>{{ t.titulo }}</h1>
+      <p class="impressao-meta">
+        {{ t.tipo_display }} · {{ t.idioma_display }} ·
+        {{ t.semestre_letivo_defesa || 'Defesa não definida' }} · {{ t.status_display }}
+      </p>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">Autor</th>
+            <td>
+              {{ aluno()?.nome ?? '—' }}
+              @if (aluno(); as a) {
+                · {{ a.matricula }}
+              }
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Curso</th>
+            <td>{{ curso()?.nome ?? '—' }}</td>
+          </tr>
+          @for (p of banca(); track p.papel) {
+            @if (p.papel === 'Orientador(a)' || p.papel === 'Coorientador(a)') {
+              <tr>
+                <th scope="row">{{ p.papel }}</th>
+                <td>{{ p.nome }}</td>
+              </tr>
+            }
+          }
+          <tr>
+            <th scope="row">Palavras-chave</th>
+            <td>{{ palavras().join('; ') }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <section>
+        <h2>Resumo</h2>
+        <p class="resumo">{{ t.resumo }}</p>
+      </section>
+      <section class="banca-impressa">
+        <h2>Banca examinadora</h2>
+        <ul>
+          @for (p of banca(); track p.papel) {
+            @if (p.papel !== 'Orientador(a)' && p.papel !== 'Coorientador(a)') {
+              <li>
+                <strong>{{ p.nome }}</strong><br />{{ p.papel }}
+              </li>
+            }
+          }
+        </ul>
+      </section>
+      <footer>Ficha impressa em {{ dataImpressao() }} · TCC #{{ t.id }}</footer>
+    </article>
   }
 </app-estado-lista>

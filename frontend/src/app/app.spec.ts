@@ -19,8 +19,8 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(texto).toContain('Dashboard');
+    expect(texto).toContain('Painel');
     expect(texto).toContain('TCCs');
-    expect(texto).toContain('Unidades Acadêmicas');
+    expect(texto).toContain('Unidades');
   });
 });

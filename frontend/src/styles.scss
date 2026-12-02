@@ -4,89 +4,44 @@
    ========================================================================== */
 
 :root {
-  --bg: #f5f2ea;
-  --surface: #fffdf8;
-  --surface-2: #efebe0;
-  --border: #ddd6c4;
-  --text: #1f2430;
-  --text-muted: #646b78;
+  color-scheme: light;
+  --bg: #f3f3f1;
+  --surface: #fff;
+  --surface-2: #ededea;
+  --border: #e2e2de;
+  --border-control: #c9cac5;
+  --text: #111214;
+  --text-muted: #5f6168;
+  --primary: #111214;
+  --primary-hover: #303236;
+  --primary-contrast: #fff;
+  --primary-soft: #eef2ff;
+  --accent: #1d4ed8;
+  --accent-soft: #eef2ff;
 
-  --primary: #24324f;
-  --primary-hover: #162039;
-  --primary-contrast: #ffffff;
-  --primary-soft: #e3e8f2;
-  --accent: #c2552d;
-  --accent-soft: #f7e3d9;
+  --success: #166534;
+  --success-soft: #eaf5ed;
+  --warning: #854d0e;
+  --warning-soft: #fbf1dd;
+  --info: #1d4ed8;
+  --info-soft: #eef2ff;
+  --danger: #b91c1c;
+  --danger-soft: #fdf0ef;
 
-  --sidebar-bg: #1b2540;
-  --sidebar-text: #c9d1e4;
-  --sidebar-muted: #7f8bab;
-
-  --success: #1d6b43;
-  --success-soft: #d9eddf;
-  --warning: #8a5a00;
-  --warning-soft: #f6e7c1;
-  --info: #2a5a8f;
-  --info-soft: #dce7f4;
-  --danger: #a3302a;
-  --danger-soft: #f6dcd8;
-
-  --chart-1: #3d5a99;
-  --chart-2: #c2552d;
-  --chart-3: #c8962e;
-  --chart-4: #2f8f83;
-  --chart-5: #7d4a7a;
-  --chart-6: #6b7a90;
+  --chart-1: #111214;
+  --chart-2: #5f6168;
+  --chart-3: #a5a6aa;
+  --chart-4: #1d4ed8;
+  --chart-5: #7288ba;
+  --chart-6: #c9cac5;
 
   --font-body: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
-
-  --radius: 10px;
-  --radius-sm: 6px;
-  --shadow: 0 1px 0 rgb(31 36 48 / 4%);
-  --focus: 0 0 0 3px rgb(194 85 45 / 35%);
-  --sidebar-w: 256px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #13161e;
-    --surface: #1a1f2b;
-    --surface-2: #212736;
-    --border: #2e3649;
-    --text: #e9e6df;
-    --text-muted: #a0a7b6;
-
-    --primary: #a9bbea;
-    --primary-hover: #c4d1f3;
-    --primary-contrast: #13161e;
-    --primary-soft: #26304d;
-    --accent: #ee8d63;
-    --accent-soft: #432a20;
-
-    --sidebar-bg: #0e121b;
-    --sidebar-text: #c9d1e4;
-    --sidebar-muted: #7a86a6;
-
-    --success: #6fd09b;
-    --success-soft: #16352a;
-    --warning: #efc36a;
-    --warning-soft: #3b2f14;
-    --info: #86b8ee;
-    --info-soft: #172f4a;
-    --danger: #f59a92;
-    --danger-soft: #45201e;
-
-    --chart-1: #8ea6e6;
-    --chart-2: #ee8d63;
-    --chart-3: #e5bb5a;
-    --chart-4: #55c2b4;
-    --chart-5: #c490c0;
-    --chart-6: #94a3b8;
-
-    --shadow: none;
-    --focus: 0 0 0 3px rgb(238 141 99 / 45%);
-  }
+  --font-display: 'Inter Tight Variable', var(--font-body);
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --shadow: none;
+  --focus: 0 0 0 2px #1d4ed8;
 }
 
 * {
@@ -103,8 +58,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -123,8 +78,10 @@ h3 {
 }
 
 h1 {
-  font-size: 2rem;
-  letter-spacing: -0.015em;
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
 
 h2 {
@@ -136,7 +93,7 @@ p {
 }
 
 a {
-  color: var(--primary);
+  color: var(--accent);
   text-decoration: none;
 
   &:hover {
@@ -152,6 +109,19 @@ a {
 
 .muted {
   color: var(--text-muted);
+}
+
+.rotulo-tecnico {
+  color: var(--text-muted);
+  font: 500 11px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@media screen and (max-width: 600px) {
+  app-root:has(app-tcc-lista) .topbar .novo {
+    display: none;
+  }
 }
 
 .sr-only {
@@ -180,7 +150,7 @@ a {
   gap: 8px;
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
@@ -264,7 +234,7 @@ a {
   width: 100%;
   min-height: 40px;
   padding: 8px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
@@ -304,11 +274,13 @@ a {
   }
 
   th {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-muted);
-    background: var(--surface-2);
+    background: #f7f7f5;
     white-space: nowrap;
   }
 
@@ -332,8 +304,9 @@ a {
   align-items: center;
   gap: 6px;
   padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
   background: var(--primary-soft);
@@ -386,10 +359,7 @@ a {
   }
 }
 
-/* ---------- Impressão ----------
-   No papel vale sempre a paleta clara (fundo branco, texto preto), mesmo que a
-   tela esteja no tema escuro. Os `!important` vencem os estilos encapsulados
-   dos componentes (que têm seletores mais específicos). */
+/* ---------- Impressão ---------- */
 @media print {
   :root {
     --bg: #ffffff;
@@ -418,9 +388,7 @@ a {
     color: var(--text);
   }
 
-  .sidebar,
   .topbar,
-  .scrim,
   app-toasts,
   app-confirmacao,
   app-migalhas,

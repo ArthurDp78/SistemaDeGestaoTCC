@@ -40,6 +40,11 @@ export interface Migalha {
       list-style: none;
       color: var(--text-muted);
     }
+    li {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
     li:not(:last-child)::after {
       content: '/';
       margin-left: 6px;
@@ -49,7 +54,7 @@ export interface Migalha {
       color: var(--text);
       font-weight: 600;
       display: inline-block;
-      max-width: 48ch;
+      max-width: min(48ch, 100%);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

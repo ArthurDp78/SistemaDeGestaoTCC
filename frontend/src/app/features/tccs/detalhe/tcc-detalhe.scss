@@ -201,44 +201,201 @@ dd {
   }
 }
 
-/* ---------- Impressão da ficha ---------- */
+.situacao {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+.grade {
+  grid-template-columns: minmax(0, 1fr) minmax(285px, 360px);
+  gap: 32px;
+}
+.coluna-principal {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+.principal {
+  padding: 0;
+}
+.texto-ficha {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 20px 24px;
+}
+.texto-ficha h2,
+.arquivo > h2 {
+  margin: 0;
+  color: var(--text-muted);
+  font: 500 11px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.texto-ficha h2 {
+  padding-top: 4px;
+}
+.chips li {
+  border-radius: 0;
+  background: var(--surface);
+}
+.arquivo {
+  display: grid;
+  gap: 8px;
+}
+.arquivo__info {
+  border-style: solid;
+}
+.lateral .card {
+  padding: 0;
+}
+.lateral h2 {
+  padding: 14px 18px;
+  margin: 0;
+  border-bottom: 1px solid var(--text);
+}
+.lateral dl {
+  gap: 0;
+  grid-template-columns: 100px 1fr;
+}
+.lateral dt,
+.lateral dd {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.lateral dt {
+  font-family: var(--font-mono);
+}
+.lateral .pessoas {
+  padding: 14px 18px;
+}
 .so-impressao {
   display: none;
 }
+.acoes-ficha {
+  display: flex;
+  gap: 8px;
+}
 
-@media print {
-  .so-impressao {
-    display: block;
-  }
-
+@media screen and (max-width: 900px) {
   .grade {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  // Quadro de upload, pré-visualização do PDF e controles de status não vão para o papel.
-  .arquivo,
-  .previa,
-  .alterar-status,
-  app-linha-status {
+}
+@media screen and (max-width: 600px) {
+  :host {
+    display: block;
+    padding-bottom: 75px;
+  }
+  .acoes-ficha {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .acoes-ficha .btn {
+    min-height: 48px;
+  }
+  .situacao,
+  .texto-ficha {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .situacao {
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+  .texto-ficha h2 {
+    padding-top: 0;
+  }
+  .resumo {
+    font-size: 15px;
+  }
+}
+@page {
+  size: A4;
+  margin: 17mm;
+}
+@media print {
+  app-page-header,
+  .grade,
+  .situacao,
+  .alert {
     display: none;
   }
-
-  .principal,
-  .card {
-    padding: 0 0 12px;
-    border: 0;
-    break-inside: avoid;
+  .ficha-impressa {
+    display: block;
+    font-size: 11pt;
   }
-
-  .resumo {
+  .ficha-impressa header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #111;
+    font: 8pt var(--font-mono);
+    text-transform: uppercase;
+  }
+  .ficha-impressa h1 {
+    font-size: 26pt;
+  }
+  .impressao-meta {
+    margin: 10px 0 24px;
+    font: 9pt var(--font-mono);
+  }
+  .ficha-impressa table {
+    width: 100%;
+    border-collapse: collapse;
+    border-block: 1px solid #111;
+  }
+  .ficha-impressa th,
+  .ficha-impressa td {
+    padding: 7px 0;
+    border-bottom: 1px solid #c9cac5;
+    text-align: left;
+    vertical-align: top;
+  }
+  .ficha-impressa th {
+    width: 28%;
+    font: 9pt var(--font-mono);
+    text-transform: uppercase;
+  }
+  .ficha-impressa section {
+    margin-top: 24px;
+  }
+  .ficha-impressa h2 {
+    font: 9pt var(--font-mono);
+    text-transform: uppercase;
+    break-after: avoid;
+  }
+  .ficha-impressa .resumo {
     max-width: none;
   }
-
-  .rodape-impressao {
+  .banca-impressa ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 14px 0 0;
+  }
+  .banca-impressa li {
+    border-top: 1px solid #111;
+    padding-top: 8px;
+    break-inside: avoid;
+  }
+  .ficha-impressa footer {
     margin-top: 24px;
     padding-top: 8px;
-    border-top: 1px solid var(--border);
-    font-size: 0.8rem;
-    color: var(--text-muted);
+    border-top: 1px solid #111;
+    font: 8pt var(--font-mono);
   }
 }

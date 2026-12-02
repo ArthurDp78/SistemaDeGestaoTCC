@@ -126,3 +126,60 @@
     margin: 12px 0 0;
   }
 }
+.hero {
+  grid-template-columns: minmax(145px, 0.8fr) minmax(0, 3.2fr);
+  background: transparent;
+  border: 0;
+  padding: 0 0 24px;
+  border-bottom: 1px solid var(--border);
+  gap: 24px;
+}
+.hero__numero {
+  padding-right: 16px;
+}
+.hero__numero strong {
+  font-size: clamp(48px, 6vw, 80px);
+}
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.indicadores li {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--status-cor);
+  background: var(--surface);
+}
+.indicadores span {
+  font: 11px var(--font-mono);
+  color: var(--text-muted);
+}
+.indicadores strong {
+  font: 600 28px var(--font-display);
+}
+.destaque {
+  border-color: var(--border-control);
+}
+.grade {
+  gap: 1px;
+  border: 1px solid var(--border);
+  background: var(--border);
+  .card {
+    border: 0;
+    min-width: 0;
+  }
+}
+@media (max-width: 820px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

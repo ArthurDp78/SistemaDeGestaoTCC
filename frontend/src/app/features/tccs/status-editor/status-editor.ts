@@ -35,11 +35,9 @@ import { ToastService } from '../../../core/services/toast.service';
       appearance: none;
       max-width: 100%;
       padding: 4px 28px 4px 12px;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      font: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
+      border: 1px solid currentColor;
+      border-radius: 0;
+      font: 500 11px var(--font-mono);
       cursor: pointer;
       background-image:
         linear-gradient(45deg, transparent 50%, currentColor 50%),

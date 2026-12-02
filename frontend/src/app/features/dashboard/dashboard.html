@@ -1,17 +1,15 @@
-<app-page-header
-  rotulo="Painel"
-  titulo="Panorama dos TCCs"
-  subtitulo="Como estão distribuídos os trabalhos de conclusão de curso cadastrados."
->
+<app-page-header rotulo="Gestão / Painel" titulo="Panorama do acervo">
   <button type="button" class="btn" [disabled]="carregando()" (click)="carregar()">
     {{ carregando() && dados() ? 'Atualizando…' : 'Atualizar' }}
   </button>
-  <a class="btn btn--primary" routerLink="/tccs/novo">+ Novo TCC</a>
+  <a class="btn btn--primary" routerLink="/tccs">Abrir acervo</a>
 </app-page-header>
 
 <app-estado-lista
   [carregando]="carregando() && !dados()"
   [erro]="erro()"
+  [repetir]="true"
+  (tentarNovamente)="carregar()"
   [vazio]="dados()?.total_geral === 0"
   mensagemVazia="Ainda não há TCCs cadastrados."
 >
@@ -22,10 +20,14 @@
         <span>trabalhos cadastrados</span>
       </div>
       <div class="hero__status">
-        @if (resumo()) {
-          <p class="hero__frase">{{ resumo() }}</p>
-        }
-        <app-barra-empilhada [dados]="d.por_status" [cores]="coresStatus" />
+        <ul class="indicadores">
+          @for (item of indicadores(); track item.rotulo) {
+            <li [style.--status-cor]="item.cor">
+              <span>{{ item.rotulo }}</span>
+              <strong>{{ item.valor }}</strong>
+            </li>
+          }
+        </ul>
       </div>
     </section>
 
@@ -35,7 +37,9 @@
           <div class="destaque">
             <span class="muted">{{ x.rotulo }}</span>
             <strong>{{ x.item?.nome }}</strong>
-            <span class="muted">{{ x.item?.valor }} {{ x.item?.valor === 1 ? 'trabalho' : 'trabalhos' }}</span>
+            <span class="muted"
+              >{{ x.item?.valor }} {{ x.item?.valor === 1 ? 'trabalho' : 'trabalhos' }}</span
+            >
           </div>
         }
       </section>
@@ -44,18 +48,23 @@
     <div class="grade">
       <section class="card c7">
         <h2>Defesas por semestre</h2>
-        <app-grafico-barras [dados]="d.por_semestre" [limite]="20" ordem="rotulo" cor="var(--chart-1)" />
+        <app-grafico-barras
+          [dados]="d.por_semestre"
+          [vertical]="true"
+          [limite]="20"
+          ordem="rotulo"
+          cor="var(--chart-1)"
+        />
       </section>
       <section class="card c5">
+        <h2>Orientadores com mais trabalhos</h2>
+        <app-ranking [dados]="d.por_orientador" [limite]="6" />
+      </section>
+      <section class="card c6">
         <h2>Tipo de trabalho</h2>
         <app-grafico-rosca [dados]="d.por_tipo" />
         <h2 class="subsecao">Idioma</h2>
         <app-barra-empilhada [dados]="d.por_idioma" />
-      </section>
-
-      <section class="card c6">
-        <h2>Orientadores com mais trabalhos</h2>
-        <app-ranking [dados]="d.por_orientador" [limite]="6" />
       </section>
       <section class="card c6">
         <h2>Coorientadores com mais trabalhos</h2>

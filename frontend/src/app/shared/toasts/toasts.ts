@@ -37,7 +37,7 @@ import { ToastService } from '../../core/services/toast.service';
       border-left-width: 4px;
       border-radius: var(--radius-sm);
       background: var(--surface);
-      box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+      box-shadow: 0 3px 12px rgb(0 0 0 / 8%);
       animation: entrar 0.2s ease-out;
     }
     .toast--sucesso {
