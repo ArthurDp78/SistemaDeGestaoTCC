@@ -34,10 +34,27 @@
             <li>{{ p }}</li>
           }
         </ul>
+
+        @if (previa(); as url) {
+          <hr />
+          <div class="previa" id="previa-pdf">
+            <div class="previa__topo">
+              <h2>Visualização do PDF</h2>
+              <button type="button" class="btn btn--sm" (click)="alternarPrevia()">Fechar</button>
+            </div>
+            <iframe [src]="url" [title]="'PDF: ' + nomeArquivo()"></iframe>
+          </div>
+        }
       </section>
 
       <aside class="lateral">
-        <section class="card arquivo">
+        <section
+          class="card arquivo"
+          [class.arquivo--arrastando]="arrastando()"
+          (dragover)="aoArrastar($event)"
+          (dragleave)="arrastando.set(false)"
+          (drop)="aoSoltar($event)"
+        >
           <h2>Arquivo</h2>
           @if (t.arquivo) {
             <div class="arquivo__info">
@@ -47,14 +64,65 @@
               <span class="arquivo__nome" [title]="nomeArquivo()">{{ nomeArquivo() }}</span>
             </div>
             <div class="acoes-arquivo">
-              <a class="btn btn--primary" [href]="t.arquivo" target="_blank" rel="noopener">
-                Visualizar
-              </a>
-              <a class="btn" [href]="t.arquivo" download>Baixar</a>
+              <button
+                type="button"
+                class="btn btn--primary"
+                [disabled]="carregandoPrevia()"
+                [attr.aria-expanded]="!!previa()"
+                aria-controls="previa-pdf"
+                (click)="alternarPrevia()"
+              >
+                {{ previa() ? 'Fechar visualização' : 'Visualizar' }}
+              </button>
+              <button type="button" class="btn" [disabled]="carregandoPrevia()" (click)="baixar()">
+                Baixar
+              </button>
+              <a class="btn" [href]="t.arquivo" target="_blank" rel="noopener">Nova aba</a>
+            </div>
+            <div class="acoes-arquivo">
+              <label class="btn btn--sm" [class.desabilitado]="enviandoArquivo()">
+                <input
+                  type="file"
+                  class="sr-only"
+                  accept="application/pdf,.pdf"
+                  [disabled]="enviandoArquivo()"
+                  (change)="aoEscolherArquivo($event)"
+                />
+                Substituir PDF
+              </label>
+              <button
+                type="button"
+                class="btn btn--sm btn--danger"
+                [disabled]="enviandoArquivo()"
+                (click)="removerPdf()"
+              >
+                Remover PDF
+              </button>
             </div>
           } @else {
             <p class="muted">Nenhum PDF foi enviado para este trabalho.</p>
-            <a class="btn btn--sm" [routerLink]="['/tccs', t.id, 'editar']">Anexar PDF</a>
+            <label class="btn btn--sm btn--primary" [class.desabilitado]="enviandoArquivo()">
+              <input
+                type="file"
+                class="sr-only"
+                accept="application/pdf,.pdf"
+                [disabled]="enviandoArquivo()"
+                (change)="aoEscolherArquivo($event)"
+              />
+              Enviar PDF
+            </label>
+          }
+          <p class="arquivo__dica muted" aria-live="polite">
+            @if (enviandoArquivo()) {
+              Enviando…
+            } @else if (carregandoPrevia()) {
+              Carregando o PDF…
+            } @else {
+              Você também pode arrastar um PDF (até 20 MB) para este quadro.
+            }
+          </p>
+          @if (erroArquivo()) {
+            <p class="arquivo__erro" role="alert">{{ erroArquivo() }}</p>
           }
         </section>
 

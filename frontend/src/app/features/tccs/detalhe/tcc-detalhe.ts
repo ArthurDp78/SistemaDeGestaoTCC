@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { mensagemDeErro } from '../../../core/http/api-error';
@@ -12,6 +13,7 @@ import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
 import { LinhaStatus } from '../../../shared/linha-status/linha-status';
 import { Migalha, Migalhas } from '../../../shared/migalhas/migalhas';
 import { PageHeader } from '../../../shared/page-header/page-header';
+import { validarPdf } from '../formulario/tcc-formulario';
 import { StatusEditor } from '../status-editor/status-editor';
 
 @Component({
@@ -26,6 +28,7 @@ export class TccDetalhe {
   private readonly router = inject(Router);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly toast = inject(ToastService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   /** Parâmetro de rota `:id` (via `withComponentInputBinding`). */
   readonly id = input.required<string>();
@@ -36,6 +39,16 @@ export class TccDetalhe {
   protected readonly erro = signal<string | null>(null);
   protected readonly excluindo = signal(false);
   protected readonly erroExclusao = signal<string | null>(null);
+
+  // ----- Gestão do PDF -----
+  protected readonly enviandoArquivo = signal(false);
+  protected readonly erroArquivo = signal<string | null>(null);
+  protected readonly arrastando = signal(false);
+  protected readonly carregandoPrevia = signal(false);
+  /** URL `blob:` do PDF exibido no `<iframe>`; `null` quando a visualização está fechada. */
+  protected readonly previa = signal<SafeResourceUrl | null>(null);
+  /** URL `blob:` crua, guardada para liberar a memória com `revokeObjectURL`. */
+  private urlPrevia: string | null = null;
 
   private readonly alunos = computed(() => indexar(this.refs()?.alunos ?? []));
   private readonly professores = computed(() => indexar(this.refs()?.professores ?? []));
@@ -98,6 +111,7 @@ export class TccDetalhe {
 
   constructor() {
     effect(() => this.carregar(this.id()));
+    inject(DestroyRef).onDestroy(() => this.fecharPrevia());
   }
 
   private carregar(id: string): void {
@@ -113,6 +127,7 @@ export class TccDetalhe {
       )
       .subscribe((r) => {
         if (r) {
+          this.fecharPrevia();
           this.tcc.set(r.tcc);
           this.refs.set(r.refs);
         }
@@ -152,6 +167,140 @@ export class TccDetalhe {
           this.router.navigate(['/tccs']);
         },
         error: (e) => this.erroExclusao.set(mensagemDeErro(e)),
+      });
+  }
+
+  // ----- Gestão do PDF -----
+
+  protected aoEscolherArquivo(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const arquivo = entrada.files?.[0];
+    entrada.value = '';
+    if (arquivo) {
+      this.enviarPdf(arquivo);
+    }
+  }
+
+  protected aoArrastar(evento: DragEvent): void {
+    evento.preventDefault();
+    this.arrastando.set(true);
+  }
+
+  protected aoSoltar(evento: DragEvent): void {
+    evento.preventDefault();
+    this.arrastando.set(false);
+    const arquivo = evento.dataTransfer?.files?.[0];
+    if (arquivo) {
+      this.enviarPdf(arquivo);
+    }
+  }
+
+  /** Envia o PDF escolhido (novo ou substituto) direto daqui, sem passar pelo formulário. */
+  private enviarPdf(arquivo: File): void {
+    const tcc = this.tcc();
+    if (!tcc || this.enviandoArquivo()) {
+      return;
+    }
+    const erro = validarPdf(arquivo);
+    this.erroArquivo.set(erro);
+    if (erro) {
+      return;
+    }
+    const substituindo = !!tcc.arquivo;
+    this.enviandoArquivo.set(true);
+    this.tccService
+      .enviarArquivo(tcc.id, arquivo)
+      .pipe(finalize(() => this.enviandoArquivo.set(false)))
+      .subscribe({
+        next: (atualizado) => {
+          this.fecharPrevia();
+          this.tcc.set(atualizado);
+          this.toast.sucesso(substituindo ? 'PDF substituído.' : 'PDF enviado.');
+        },
+        error: (e) => this.erroArquivo.set(mensagemDeErro(e)),
+      });
+  }
+
+  protected async removerPdf(): Promise<void> {
+    const tcc = this.tcc();
+    if (!tcc?.arquivo) {
+      return;
+    }
+    const confirmado = await this.confirmacao.confirmar({
+      titulo: 'Remover o PDF?',
+      mensagem: `O arquivo "${this.nomeArquivo()}" será desvinculado deste trabalho. Os demais dados do TCC não mudam.`,
+      confirmar: 'Remover PDF',
+      perigo: true,
+    });
+    if (!confirmado) {
+      return;
+    }
+    this.enviandoArquivo.set(true);
+    this.erroArquivo.set(null);
+    this.tccService
+      .removerArquivo(tcc.id)
+      .pipe(finalize(() => this.enviandoArquivo.set(false)))
+      .subscribe({
+        next: (atualizado) => {
+          this.fecharPrevia();
+          this.tcc.set(atualizado);
+          this.toast.sucesso('PDF removido.');
+        },
+        error: (e) => this.erroArquivo.set(mensagemDeErro(e)),
+      });
+  }
+
+  /** Abre/fecha a pré-visualização do PDF dentro da página. */
+  protected alternarPrevia(): void {
+    if (this.previa()) {
+      this.fecharPrevia();
+      return;
+    }
+    this.comPdf((url) => {
+      this.urlPrevia = url;
+      this.previa.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+      setTimeout(() =>
+        document.getElementById('previa-pdf')?.scrollIntoView({ behavior: 'smooth' }),
+      );
+    });
+  }
+
+  /**
+   * Baixa o PDF com o nome original. Um `<a download>` apontando direto para o
+   * backend não funciona: o navegador ignora `download` em links de outra origem.
+   */
+  protected baixar(): void {
+    this.comPdf((url) => {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = this.nomeArquivo() || 'tcc.pdf';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url));
+    });
+  }
+
+  private fecharPrevia(): void {
+    if (this.urlPrevia) {
+      URL.revokeObjectURL(this.urlPrevia);
+      this.urlPrevia = null;
+    }
+    this.previa.set(null);
+  }
+
+  /** Busca o PDF atual como `Blob` e entrega uma URL local (`blob:`) para ele. */
+  private comPdf(usar: (url: string) => void): void {
+    const arquivo = this.tcc()?.arquivo;
+    if (!arquivo || this.carregandoPrevia()) {
+      return;
+    }
+    this.carregandoPrevia.set(true);
+    this.erroArquivo.set(null);
+    this.tccService
+      .baixarArquivo(arquivo)
+      .pipe(finalize(() => this.carregandoPrevia.set(false)))
+      .subscribe({
+        next: (blob) => usar(URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))),
+        error: (e) => this.erroArquivo.set(mensagemDeErro(e)),
       });
   }
 }

@@ -97,3 +97,46 @@ describe('TccService', () => {
     req.flush({});
   });
 });
+
+describe('TccService · arquivo', () => {
+  let service: TccService;
+  let http: HttpTestingController;
+  const base = `${environment.apiUrl}/tccs`;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(TccService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('envia só o PDF com PATCH multipart', () => {
+    const pdf = new File(['%PDF'], 'novo.pdf', { type: 'application/pdf' });
+    service.enviarArquivo(3, pdf).subscribe();
+    const req = http.expectOne(`${base}/3/`);
+    expect(req.request.method).toBe('PATCH');
+    const corpo = req.request.body as FormData;
+    expect((corpo.get('arquivo') as File).name).toBe('novo.pdf');
+    expect([...corpo.keys()]).toEqual(['arquivo']);
+    req.flush({});
+  });
+
+  it('remove o PDF enviando "arquivo" vazio', () => {
+    service.removerArquivo(3).subscribe();
+    const req = http.expectOne(`${base}/3/`);
+    expect(req.request.method).toBe('PATCH');
+    expect((req.request.body as FormData).get('arquivo')).toBe('');
+    req.flush({});
+  });
+
+  it('baixa o PDF como Blob', () => {
+    const url = 'http://127.0.0.1:8000/media/tccs/a.pdf';
+    service.baixarArquivo(url).subscribe();
+    const req = http.expectOne(url);
+    expect(req.request.responseType).toBe('blob');
+    req.flush(new Blob(['%PDF']));
+  });
+});

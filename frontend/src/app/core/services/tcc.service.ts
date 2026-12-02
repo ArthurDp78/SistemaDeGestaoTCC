@@ -45,6 +45,28 @@ export class TccService {
     return this.api.atualizarParcial<Tcc>(RECURSO, id, { status });
   }
 
+  /** Envia (ou substitui) só o PDF, via PATCH multipart: os demais campos não mudam. */
+  enviarArquivo(id: number | string, arquivo: File): Observable<Tcc> {
+    const form = new FormData();
+    form.append('arquivo', arquivo, arquivo.name);
+    return this.api.atualizarParcial<Tcc>(RECURSO, id, form);
+  }
+
+  /** Remove o PDF: no multipart, `arquivo` vazio faz o DRF gravar `null` no campo. */
+  removerArquivo(id: number | string): Observable<Tcc> {
+    const form = new FormData();
+    form.append('arquivo', '');
+    return this.api.atualizarParcial<Tcc>(RECURSO, id, form);
+  }
+
+  /**
+   * Baixa o PDF como `Blob`. Necessário para a pré-visualização: o Django envia
+   * `X-Frame-Options: DENY`, então a URL do PDF não abre direto num `<iframe>`.
+   */
+  baixarArquivo(url: string): Observable<Blob> {
+    return this.api.obterArquivo(url);
+  }
+
   remover(id: number | string): Observable<void> {
     return this.api.remover(RECURSO, id);
   }
