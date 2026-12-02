@@ -2,6 +2,7 @@
 
 <app-page-header rotulo="Trabalho" [titulo]="tcc()?.titulo ?? 'Detalhes do TCC'" [subtitulo]="subtitulo()">
   @if (tcc(); as t) {
+    <button type="button" class="btn" (click)="imprimir()">Imprimir ficha</button>
     <a class="btn" [routerLink]="['/tccs', t.id, 'editar']">Editar</a>
     <button type="button" class="btn btn--danger" [disabled]="excluindo()" (click)="excluir()">
       {{ excluindo() ? 'Excluindo…' : 'Excluir' }}
@@ -18,6 +19,7 @@
     <div class="grade">
       <section class="card principal">
         <app-linha-status [status]="t.status" />
+        <p class="so-impressao status-impresso"><strong>Status:</strong> {{ t.status_display }}</p>
         <div class="alterar-status">
           <span class="muted">Alterar status</span>
           <app-status-editor [tcc]="t" (alterado)="atualizar($event)" />
@@ -165,5 +167,6 @@
         </section>
       </aside>
     </div>
+    <p class="so-impressao rodape-impressao">Ficha impressa em {{ dataImpressao() }}</p>
   }
 </app-estado-lista>
