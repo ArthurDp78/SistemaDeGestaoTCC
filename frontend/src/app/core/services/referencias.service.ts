@@ -20,6 +20,7 @@ export function indexar<T extends { id: number }>(lista: readonly T[]): Map<numb
 /**
  * Carrega (uma única vez) as entidades que os TCCs referenciam por ID.
  * O resultado fica em cache; se a carga falhar, a próxima chamada tenta de novo.
+ * Após criar, editar ou excluir uma entidade, chame `invalidar()` para recarregar.
  */
 @Injectable({ providedIn: 'root' })
 export class ReferenciasService {
@@ -38,5 +39,10 @@ export class ReferenciasService {
       shareReplay({ bufferSize: 1, refCount: false }),
     );
     return this.cache$;
+  }
+
+  /** Descarta o cache: a próxima chamada de `carregar()` busca tudo de novo no backend. */
+  invalidar(): void {
+    this.cache$ = undefined;
   }
 }

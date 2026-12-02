@@ -15,6 +15,13 @@ const ROTULOS: Record<string, string> = {
   semestre_letivo_defesa: 'Semestre da defesa',
   status: 'Status',
   arquivo: 'Arquivo',
+  nome: 'Nome',
+  sigla: 'Sigla',
+  codigo: 'Código',
+  matricula: 'Matrícula',
+  curso: 'Curso',
+  departamento: 'Departamento',
+  unidade_academica: 'Unidade acadêmica',
   non_field_errors: 'Erro',
   detail: 'Erro',
 };
