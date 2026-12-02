@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
+import { catchError, combineLatest, finalize, forkJoin, of, switchMap } from 'rxjs';
 import { mensagemDeErro } from '../../../core/http/api-error';
 import { Aluno } from '../../../core/models/entidades.model';
 import {
@@ -13,10 +13,13 @@ import {
   Tcc,
 } from '../../../core/models/tcc.model';
 import { ConfirmacaoService } from '../../../core/services/confirmacao.service';
-import { Referencias, ReferenciasService, indexar } from '../../../core/services/referencias.service';
+import {
+  Referencias,
+  ReferenciasService,
+  indexar,
+} from '../../../core/services/referencias.service';
 import { TccService } from '../../../core/services/tcc.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { Avatar } from '../../../shared/avatar/avatar';
 import { Busca } from '../../../shared/busca/busca';
 import { EstadoLista } from '../../../shared/estado-lista/estado-lista';
 import { PageHeader } from '../../../shared/page-header/page-header';
@@ -77,12 +80,16 @@ export function filtrarTccs(
   alunosPorId: ReadonlyMap<number, Aluno>,
 ): Tcc[] {
   const { tipo, semestre, idioma, aluno, orientador, curso } = filtros;
+  const tipos = tipo.split(',');
+  const idiomas = idioma.split(',');
   return tccs.filter(
     (t) =>
-      (!tipo || t.tipo === tipo) &&
+      (!tipo || tipos.includes(t.tipo)) &&
       (!semestre ||
-        (semestre === SEM_SEMESTRE ? !t.semestre_letivo_defesa : t.semestre_letivo_defesa === semestre)) &&
-      (!idioma || t.idioma === idioma) &&
+        (semestre === SEM_SEMESTRE
+          ? !t.semestre_letivo_defesa
+          : t.semestre_letivo_defesa === semestre)) &&
+      (!idioma || idiomas.includes(t.idioma)) &&
       (Number.isNaN(aluno) || t.aluno === aluno) &&
       (Number.isNaN(orientador) || t.orientador === orientador) &&
       (Number.isNaN(curso) || alunosPorId.get(t.aluno)?.curso === curso),
@@ -110,7 +117,7 @@ export const contarTccs = (n: number): string => `${n} ${n === 1 ? 'TCC' : 'TCCs
  */
 @Component({
   selector: 'app-tcc-lista',
-  imports: [RouterLink, Avatar, Busca, EstadoLista, PageHeader, Paginacao, StatusEditor],
+  imports: [RouterLink, Busca, EstadoLista, PageHeader, Paginacao, StatusEditor],
   templateUrl: './tcc-lista.html',
   styleUrl: './tcc-lista.scss',
 })
@@ -149,6 +156,7 @@ export class TccLista {
   protected readonly tccs = signal<Tcc[]>([]);
   private readonly refs = signal<Referencias | null>(null);
   protected readonly carregando = signal(true);
+  protected readonly filtrosAbertos = signal(false);
   protected readonly erro = signal<string | null>(null);
 
   private readonly alunosPorId = computed(() => indexar(this.refs()?.alunos ?? []));
@@ -158,6 +166,22 @@ export class TccLista {
   protected readonly cursos = computed(() =>
     [...(this.refs()?.cursos ?? [])].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
   );
+
+  protected readonly contagensFiltro = computed(() => {
+    const tipo = new Map<string, number>();
+    const idioma = new Map<string, number>();
+    const curso = new Map<number, number>();
+    const alunos = this.alunosPorId();
+
+    for (const trabalho of this.tccs()) {
+      tipo.set(trabalho.tipo, (tipo.get(trabalho.tipo) ?? 0) + 1);
+      idioma.set(trabalho.idioma, (idioma.get(trabalho.idioma) ?? 0) + 1);
+      const cursoId = alunos.get(trabalho.aluno)?.curso;
+      if (cursoId != null) curso.set(cursoId, (curso.get(cursoId) ?? 0) + 1);
+    }
+
+    return { tipo, idioma, curso };
+  });
 
   /** Resultado da busca + demais filtros (ainda sem o filtro de status). */
   private readonly baseFiltrada = computed(() =>
@@ -194,7 +218,9 @@ export class TccLista {
     return ordenarTccs(base, this.ordem());
   });
 
-  protected readonly pagina = computed(() => (Number.isFinite(this.p()) && this.p() > 0 ? this.p() : 1));
+  protected readonly pagina = computed(() =>
+    Number.isFinite(this.p()) && this.p() > 0 ? this.p() : 1,
+  );
   protected readonly visiveis = computed(() =>
     paginar(this.filtrados(), this.pagina(), this.tamanhoPagina),
   );
@@ -204,7 +230,10 @@ export class TccLista {
     const aluno = this.aluno();
     const orientador = this.orientador();
     if (!Number.isNaN(aluno)) {
-      return { campo: 'aluno', rotulo: `Aluno: ${this.alunosPorId().get(aluno)?.nome ?? `#${aluno}`}` };
+      return {
+        campo: 'aluno',
+        rotulo: `Aluno: ${this.alunosPorId().get(aluno)?.nome ?? `#${aluno}`}`,
+      };
     }
     if (!Number.isNaN(orientador)) {
       return {
@@ -252,22 +281,25 @@ export class TccLista {
       ),
   );
 
+  private readonly tentativa = signal(0);
+
   constructor() {
-    toObservable(this.q)
+    combineLatest([toObservable(this.q), toObservable(this.tentativa)])
       .pipe(
-        tap(() => {
+        switchMap(([termo]) => {
           this.carregando.set(true);
           this.erro.set(null);
-        }),
-        switchMap((termo) =>
-          forkJoin({ refs: this.referencias.carregar(), tccs: this.tccService.listar(termo) }).pipe(
+          return forkJoin({
+            refs: this.referencias.carregar(),
+            tccs: this.tccService.listar(termo),
+          }).pipe(
             catchError((e) => {
               this.erro.set(mensagemDeErro(e));
               return of(null);
             }),
             finalize(() => this.carregando.set(false)),
-          ),
-        ),
+          );
+        }),
         takeUntilDestroyed(),
       )
       .subscribe((r) => {
@@ -288,16 +320,18 @@ export class TccLista {
     this.atualizarUrl({ status: valor || null, p: null });
   }
 
-  protected definirTipo(valor: string): void {
-    this.atualizarUrl({ tipo: valor || null, p: null });
+  protected recarregar(): void {
+    this.tentativa.update((n) => n + 1);
+  }
+
+  protected alternarFiltro(campo: 'tipo' | 'idioma', valor: string): void {
+    const atuais = new Set(this[campo]().split(',').filter(Boolean));
+    if (!atuais.delete(valor)) atuais.add(valor);
+    this.atualizarUrl({ [campo]: [...atuais].join(',') || null, p: null });
   }
 
   protected definirSemestre(valor: string): void {
     this.atualizarUrl({ semestre: valor || null, p: null });
-  }
-
-  protected definirIdioma(valor: string): void {
-    this.atualizarUrl({ idioma: valor || null, p: null });
   }
 
   protected definirCurso(valor: string): void {
@@ -318,6 +352,7 @@ export class TccLista {
 
   protected limparFiltros(): void {
     this.atualizarUrl({
+      q: null,
       status: null,
       tipo: null,
       semestre: null,
@@ -415,7 +450,9 @@ export class TccLista {
       titulo: `Alterar o status de ${contarTccs(alterar.length)}?`,
       mensagem:
         `${alterar.length === 1 ? 'O trabalho passará' : 'Os trabalhos passarão'} para “${rotulo}”.` +
-        (jaEstao ? ` ${contarTccs(jaEstao)} já ${jaEstao === 1 ? 'está' : 'estão'} assim e não ${jaEstao === 1 ? 'será alterado' : 'serão alterados'}.` : ''),
+        (jaEstao
+          ? ` ${contarTccs(jaEstao)} já ${jaEstao === 1 ? 'está' : 'estão'} assim e não ${jaEstao === 1 ? 'será alterado' : 'serão alterados'}.`
+          : ''),
       confirmar: 'Alterar status',
     });
     if (!confirmado) {
