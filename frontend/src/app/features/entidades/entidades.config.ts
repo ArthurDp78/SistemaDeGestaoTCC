@@ -21,6 +21,8 @@ export interface Coluna<T> {
   avatar?: boolean;
   /** Transforma a célula em link para a lista de TCCs filtrada (query params). */
   link?: (item: T) => Record<string, number>;
+  /** Rota (`routerLink`) da página de perfil; transforma o nome em link, mantendo o avatar. */
+  perfil?: (item: T) => unknown[];
 }
 
 /** Opção de um campo de seleção que referencia outra entidade pelo `id`. */
@@ -139,7 +141,13 @@ const alunos: EntidadeConfig<Aluno> = {
   buscaNoServidor: true,
   carregar: (s, busca) => s.alunos(busca),
   colunas: [
-    { titulo: 'Nome', valor: (a) => a.nome, destaque: true, avatar: true },
+    {
+      titulo: 'Nome',
+      valor: (a) => a.nome,
+      destaque: true,
+      avatar: true,
+      perfil: (a) => ['/alunos', a.id],
+    },
     { titulo: 'Matrícula', valor: (a) => a.matricula },
     {
       titulo: 'Curso',
@@ -170,7 +178,13 @@ const professores: EntidadeConfig<Professor> = {
   buscaNoServidor: true,
   carregar: (s, busca) => s.professores(busca),
   colunas: [
-    { titulo: 'Nome', valor: (p) => p.nome, destaque: true, avatar: true },
+    {
+      titulo: 'Nome',
+      valor: (p) => p.nome,
+      destaque: true,
+      avatar: true,
+      perfil: (p) => ['/professores', p.id],
+    },
     {
       titulo: 'Departamento',
       valor: (p, c) => {

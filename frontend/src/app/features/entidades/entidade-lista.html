@@ -45,8 +45,14 @@
                   @if (config().colunas[$index].avatar) {
                     <span class="pessoa">
                       <app-avatar [nome]="'' + celula.valor" [tamanho]="32" />
-                      {{ celula.valor }}
+                      @if (celula.perfil) {
+                        <a [routerLink]="celula.perfil" title="Ver o perfil">{{ celula.valor }}</a>
+                      } @else {
+                        {{ celula.valor }}
+                      }
                     </span>
+                  } @else if (celula.perfil) {
+                    <a [routerLink]="celula.perfil" title="Ver o perfil">{{ celula.valor }}</a>
                   } @else if (celula.link) {
                     <a [routerLink]="['/tccs']" [queryParams]="celula.link" title="Ver os TCCs">
                       {{ celula.valor }}

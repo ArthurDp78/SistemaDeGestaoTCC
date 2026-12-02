@@ -78,6 +78,20 @@ describe('impactoExclusao', () => {
   });
 });
 
+describe('perfil da coluna Nome', () => {
+  it('aponta para o perfil de alunos e professores', () => {
+    expect(ENTIDADES.alunos.colunas[0].perfil?.(REFS.alunos[0])).toEqual(['/alunos', 50]);
+    expect(ENTIDADES.professores.colunas[0].perfil?.(REFS.professores[0])).toEqual([
+      '/professores',
+      100,
+    ]);
+  });
+
+  it('não existe nas demais entidades', () => {
+    expect(ENTIDADES.cursos.colunas[0].perfil).toBeUndefined();
+  });
+});
+
 describe('descreverImpacto', () => {
   it('junta as partes com vírgula e "e", no singular ou plural', () => {
     expect(descreverImpacto({ departamentos: 1, professores: 2, tccs: 5 })).toBe(

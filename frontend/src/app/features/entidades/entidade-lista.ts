@@ -70,6 +70,7 @@ export class EntidadeLista {
         valor: c.valor(item, ctx),
         // Só vira link quando há algo a mostrar (contagem maior que zero).
         link: c.link && Number(c.valor(item, ctx)) > 0 ? c.link(item) : null,
+        perfil: c.perfil ? c.perfil(item) : null,
       })),
     }));
     if (config.buscaNoServidor || !termo) {
