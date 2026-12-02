@@ -319,6 +319,22 @@ dd {
   .resumo {
     font-size: 15px;
   }
+
+  .principal {
+    min-width: 0;
+  }
+
+  .lateral dl {
+    grid-template-columns: minmax(78px, 0.7fr) minmax(0, 1.3fr);
+  }
+
+  .situacao {
+    align-items: start;
+  }
+
+  .previa iframe {
+    height: 65vh;
+  }
 }
 @page {
   size: A4;
