@@ -126,6 +126,32 @@
     margin: 12px 0 0;
   }
 }
+
+@media (max-width: 480px) {
+  .hero {
+    padding: 18px;
+  }
+
+  .hero__numero strong {
+    font-size: clamp(3rem, 18vw, 4.6rem);
+  }
+
+  .indicadores {
+    gap: 8px;
+  }
+
+  .indicadores li {
+    padding: 10px;
+  }
+
+  .indicadores strong {
+    font-size: 24px;
+  }
+
+  .destaques {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .hero {
   grid-template-columns: minmax(145px, 0.8fr) minmax(0, 3.2fr);
   background: transparent;

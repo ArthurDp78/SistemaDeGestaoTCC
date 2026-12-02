@@ -220,3 +220,18 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 420px) {
+  .ficha dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .ficha dd {
+    margin-bottom: 8px;
+  }
+
+  .cartoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
