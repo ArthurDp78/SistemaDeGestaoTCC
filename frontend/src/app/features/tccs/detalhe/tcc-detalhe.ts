@@ -106,7 +106,7 @@ export class TccDetalhe {
     ];
     return itens
       .filter((i) => i.id !== null)
-      .map((i) => ({ papel: i.papel, nome: this.nomeProfessor(i.id) }));
+      .map((i) => ({ papel: i.papel, id: i.id, nome: this.nomeProfessor(i.id) }));
   });
 
   constructor() {

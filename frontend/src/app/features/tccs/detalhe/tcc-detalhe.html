@@ -147,7 +147,7 @@
               <li>
                 <app-avatar [nome]="a.nome" [tamanho]="36" />
                 <span>
-                  <a [routerLink]="['/tccs']" [queryParams]="{ aluno: a.id }">{{ a.nome }}</a>
+                  <a [routerLink]="['/alunos', a.id]" title="Ver o perfil">{{ a.nome }}</a>
                   <small>Autor(a) · matrícula {{ a.matricula }}</small>
                 </span>
               </li>
@@ -156,7 +156,7 @@
               <li>
                 <app-avatar [nome]="p.nome" [tamanho]="36" />
                 <span>
-                  {{ p.nome }}
+                  <a [routerLink]="['/professores', p.id]" title="Ver o perfil">{{ p.nome }}</a>
                   <small>{{ p.papel }}</small>
                 </span>
               </li>
