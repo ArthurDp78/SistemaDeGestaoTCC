@@ -3,7 +3,15 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
 import { mensagemDeErro } from '../../../core/http/api-error';
-import { STATUS_OPCOES, StatusTcc, TIPO_OPCOES, Tcc } from '../../../core/models/tcc.model';
+import { Aluno } from '../../../core/models/entidades.model';
+import {
+  IDIOMA_OPCOES,
+  SEMESTRE_OPCOES,
+  STATUS_OPCOES,
+  StatusTcc,
+  TIPO_OPCOES,
+  Tcc,
+} from '../../../core/models/tcc.model';
 import { ConfirmacaoService } from '../../../core/services/confirmacao.service';
 import { Referencias, ReferenciasService, indexar } from '../../../core/services/referencias.service';
 import { TccService } from '../../../core/services/tcc.service';
@@ -46,6 +54,41 @@ export function ordenarTccs(lista: readonly Tcc[], ordem: OrdemTcc): Tcc[] {
   }
 }
 
+/** Valor do filtro de semestre que seleciona os TCCs sem semestre de defesa. */
+export const SEM_SEMESTRE = 'sem';
+
+/** Filtros da listagem (exceto status). Texto vazio ou `NaN` significa "não filtrar". */
+export interface FiltrosTcc {
+  tipo: string;
+  semestre: string;
+  idioma: string;
+  aluno: number;
+  orientador: number;
+  curso: number;
+}
+
+/**
+ * Aplica os filtros de tipo, semestre, idioma, aluno, orientador e curso.
+ * O curso é o do aluno autor, resolvido por `alunosPorId`.
+ */
+export function filtrarTccs(
+  tccs: readonly Tcc[],
+  filtros: FiltrosTcc,
+  alunosPorId: ReadonlyMap<number, Aluno>,
+): Tcc[] {
+  const { tipo, semestre, idioma, aluno, orientador, curso } = filtros;
+  return tccs.filter(
+    (t) =>
+      (!tipo || t.tipo === tipo) &&
+      (!semestre ||
+        (semestre === SEM_SEMESTRE ? !t.semestre_letivo_defesa : t.semestre_letivo_defesa === semestre)) &&
+      (!idioma || t.idioma === idioma) &&
+      (Number.isNaN(aluno) || t.aluno === aluno) &&
+      (Number.isNaN(orientador) || t.orientador === orientador) &&
+      (Number.isNaN(curso) || alunosPorId.get(t.aluno)?.curso === curso),
+  );
+}
+
 /**
  * Separa, entre os TCCs selecionados, os que precisam mudar e os que já estão
  * no status escolhido (esses não geram requisição).
@@ -83,16 +126,23 @@ export class TccLista {
   readonly q = input('', { transform: textoOuVazio });
   readonly status = input('', { transform: textoOuVazio });
   readonly tipo = input('', { transform: textoOuVazio });
+  readonly semestre = input('', { transform: textoOuVazio });
+  readonly idioma = input('', { transform: textoOuVazio });
   readonly ordem = input<OrdemTcc, string | undefined>('recentes', {
     transform: (v) => (ORDENS.some((o) => o.valor === v) ? (v as OrdemTcc) : 'recentes'),
   });
   /** ID do aluno/orientador (NaN quando ausente). */
   readonly aluno = input<number, unknown>(NaN, { transform: numberAttribute });
   readonly orientador = input<number, unknown>(NaN, { transform: numberAttribute });
+  /** ID do curso do aluno autor (NaN quando ausente). */
+  readonly curso = input<number, unknown>(NaN, { transform: numberAttribute });
   readonly p = input<number, unknown>(1, { transform: numberAttribute });
 
   protected readonly statusOpcoes = STATUS_OPCOES;
   protected readonly tipoOpcoes = TIPO_OPCOES;
+  protected readonly semestreOpcoes = SEMESTRE_OPCOES;
+  protected readonly idiomaOpcoes = IDIOMA_OPCOES;
+  protected readonly semSemestre = SEM_SEMESTRE;
   protected readonly ordens = ORDENS;
   protected readonly tamanhoPagina = 12;
 
@@ -104,18 +154,26 @@ export class TccLista {
   private readonly alunosPorId = computed(() => indexar(this.refs()?.alunos ?? []));
   private readonly professoresPorId = computed(() => indexar(this.refs()?.professores ?? []));
 
-  /** Resultado da busca + filtros de tipo/aluno/orientador (ainda sem o filtro de status). */
-  private readonly baseFiltrada = computed(() => {
-    const tipo = this.tipo();
-    const aluno = this.aluno();
-    const orientador = this.orientador();
-    return this.tccs().filter(
-      (t) =>
-        (!tipo || t.tipo === tipo) &&
-        (Number.isNaN(aluno) || t.aluno === aluno) &&
-        (Number.isNaN(orientador) || t.orientador === orientador),
-    );
-  });
+  /** Cursos para o filtro, em ordem alfabética. */
+  protected readonly cursos = computed(() =>
+    [...(this.refs()?.cursos ?? [])].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+  );
+
+  /** Resultado da busca + demais filtros (ainda sem o filtro de status). */
+  private readonly baseFiltrada = computed(() =>
+    filtrarTccs(
+      this.tccs(),
+      {
+        tipo: this.tipo(),
+        semestre: this.semestre(),
+        idioma: this.idioma(),
+        aluno: this.aluno(),
+        orientador: this.orientador(),
+        curso: this.curso(),
+      },
+      this.alunosPorId(),
+    ),
+  );
 
   /** Chips de status com a contagem de cada um dentro da base filtrada. */
   protected readonly chips = computed(() => {
@@ -183,7 +241,15 @@ export class TccLista {
   protected readonly contarTccs = contarTccs;
 
   protected readonly temFiltro = computed(
-    () => !!(this.status() || this.tipo() || this.filtroPessoa()),
+    () =>
+      !!(
+        this.status() ||
+        this.tipo() ||
+        this.semestre() ||
+        this.idioma() ||
+        !Number.isNaN(this.curso()) ||
+        this.filtroPessoa()
+      ),
   );
 
   constructor() {
@@ -226,6 +292,18 @@ export class TccLista {
     this.atualizarUrl({ tipo: valor || null, p: null });
   }
 
+  protected definirSemestre(valor: string): void {
+    this.atualizarUrl({ semestre: valor || null, p: null });
+  }
+
+  protected definirIdioma(valor: string): void {
+    this.atualizarUrl({ idioma: valor || null, p: null });
+  }
+
+  protected definirCurso(valor: string): void {
+    this.atualizarUrl({ curso: valor || null, p: null });
+  }
+
   protected definirOrdem(valor: string): void {
     this.atualizarUrl({ ordem: valor === 'recentes' ? null : valor, p: null });
   }
@@ -239,7 +317,16 @@ export class TccLista {
   }
 
   protected limparFiltros(): void {
-    this.atualizarUrl({ status: null, tipo: null, aluno: null, orientador: null, p: null });
+    this.atualizarUrl({
+      status: null,
+      tipo: null,
+      semestre: null,
+      idioma: null,
+      curso: null,
+      aluno: null,
+      orientador: null,
+      p: null,
+    });
   }
 
   private atualizarUrl(params: Record<string, string | null>): void {

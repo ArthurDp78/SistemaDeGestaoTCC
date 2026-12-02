@@ -1,5 +1,6 @@
+import { Aluno } from '../../../core/models/entidades.model';
 import { Tcc } from '../../../core/models/tcc.model';
-import { contarTccs, ordenarTccs, planejarLote } from './tcc-lista';
+import { FiltrosTcc, SEM_SEMESTRE, contarTccs, filtrarTccs, ordenarTccs, planejarLote } from './tcc-lista';
 
 function tcc(id: number, titulo: string, status: Tcc['status'], semestre: string | null): Tcc {
   return { id, titulo, status, semestre_letivo_defesa: semestre } as Tcc;
@@ -48,5 +49,62 @@ describe('contarTccs', () => {
   it('usa singular e plural', () => {
     expect(contarTccs(1)).toBe('1 TCC');
     expect(contarTccs(4)).toBe('4 TCCs');
+  });
+});
+
+describe('filtrarTccs', () => {
+  const alunos = new Map<number, Aluno>([
+    [1, { id: 1, nome: 'Ana', matricula: '1', curso: 10 }],
+    [2, { id: 2, nome: 'Bruno', matricula: '2', curso: 20 }],
+  ]);
+  const vazio: FiltrosTcc = { tipo: '', semestre: '', idioma: '', aluno: NaN, orientador: NaN, curso: NaN };
+  const item = (id: number, extra: Partial<Tcc>): Tcc =>
+    ({ id, titulo: `T${id}`, tipo: 'MONOGRAFIA', idioma: 'PT', aluno: 1, orientador: 5, semestre_letivo_defesa: '2025/1', ...extra }) as Tcc;
+  const lista = [
+    item(1, {}),
+    item(2, { tipo: 'ARTIGO', idioma: 'EN', aluno: 2, semestre_letivo_defesa: '2025/2' }),
+    item(3, { idioma: 'EN', orientador: 6, semestre_letivo_defesa: null }),
+    item(4, { aluno: 2, semestre_letivo_defesa: '' }),
+  ];
+  const ids = (filtros: Partial<FiltrosTcc>) => filtrarTccs(lista, { ...vazio, ...filtros }, alunos).map((t) => t.id);
+
+  it('devolve tudo quando nenhum filtro está ativo', () => {
+    expect(ids({})).toEqual([1, 2, 3, 4]);
+  });
+
+  it('filtra por tipo', () => {
+    expect(ids({ tipo: 'ARTIGO' })).toEqual([2]);
+  });
+
+  it('filtra por semestre de defesa', () => {
+    expect(ids({ semestre: '2025/1' })).toEqual([1]);
+  });
+
+  it('"sem semestre" pega os nulos e os vazios', () => {
+    expect(ids({ semestre: SEM_SEMESTRE })).toEqual([3, 4]);
+  });
+
+  it('filtra por idioma', () => {
+    expect(ids({ idioma: 'EN' })).toEqual([2, 3]);
+  });
+
+  it('filtra por aluno e por orientador', () => {
+    expect(ids({ aluno: 2 })).toEqual([2, 4]);
+    expect(ids({ orientador: 6 })).toEqual([3]);
+  });
+
+  it('filtra pelo curso do aluno autor', () => {
+    expect(ids({ curso: 10 })).toEqual([1, 3]);
+    expect(ids({ curso: 20 })).toEqual([2, 4]);
+  });
+
+  it('não inclui TCC cujo aluno não está nas referências quando há filtro de curso', () => {
+    expect(filtrarTccs([item(9, { aluno: 99 })], { ...vazio, curso: 10 }, alunos)).toEqual([]);
+  });
+
+  it('combina os filtros', () => {
+    expect(ids({ idioma: 'EN', curso: 10 })).toEqual([3]);
+    expect(ids({ idioma: 'EN', curso: 20, tipo: 'ARTIGO', semestre: '2025/2' })).toEqual([2]);
+    expect(ids({ idioma: 'PT', curso: 20, semestre: '2025/1' })).toEqual([]);
   });
 });

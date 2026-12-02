@@ -1,8 +1,13 @@
 .barra {
   display: grid;
-  grid-template-columns: minmax(240px, 1fr) 200px 200px;
+  // Busca em linha própria; os cinco selects dividem a linha de baixo.
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
+}
+
+.barra__busca {
+  grid-column: 1 / -1;
 }
 
 .chips {
@@ -280,12 +285,9 @@
 }
 
 @media (max-width: 900px) {
+  // Busca continua em linha própria (regra global acima); selects em duas colunas.
   .barra {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .barra__busca {
-    grid-column: 1 / -1;
   }
 
   .registro {
