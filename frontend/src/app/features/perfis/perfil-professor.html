@@ -2,79 +2,85 @@
 
 <app-estado-lista [carregando]="carregando()" [erro]="erro()">
   <div class="perfil">
-  @if (professor(); as p) {
-    <app-page-header rotulo="Professor(a)" [titulo]="p.nome" [subtitulo]="subtitulo()">
-      <a class="btn" [routerLink]="['/tccs']" [queryParams]="{ orientador: p.id }">TCCs que orienta</a>
-    </app-page-header>
+    @if (professor(); as p) {
+      <app-page-header rotulo="Cadastros / Professores" [titulo]="p.nome" [subtitulo]="subtitulo()">
+        <a class="btn" [routerLink]="['/tccs']" [queryParams]="{ orientador: p.id }"
+          >TCCs que orienta</a
+        >
+      </app-page-header>
 
-    <section class="card ficha">
-      <app-avatar [nome]="p.nome" [tamanho]="56" />
-      <dl>
-        <dt>Departamento</dt>
-        <dd>
-          @if (departamento(); as d) {
-            {{ d.nome }} ({{ d.sigla }})
-          } @else {
-            —
-          }
-        </dd>
-        <dt>Unidade acadêmica</dt>
-        <dd>
-          @if (unidade(); as u) {
-            {{ u.nome }} ({{ u.sigla }})
-          } @else {
-            —
-          }
-        </dd>
-      </dl>
-    </section>
+      <section class="card ficha">
+        <app-avatar [nome]="p.nome" [tamanho]="56" />
+        <dl>
+          <dt>Departamento</dt>
+          <dd>
+            @if (departamento(); as d) {
+              {{ d.nome }} ({{ d.sigla }})
+            } @else {
+              —
+            }
+          </dd>
+          <dt>Unidade acadêmica</dt>
+          <dd>
+            @if (unidade(); as u) {
+              {{ u.nome }} ({{ u.sigla }})
+            } @else {
+              —
+            }
+          </dd>
+        </dl>
+      </section>
 
-    <ul class="cartoes" aria-label="Participações por papel">
-      @for (c of cartoes(); track c.rotulo) {
-        <li class="card">
-          <span class="cartoes__valor">{{ c.total }}</span>
-          <span class="muted">{{ c.rotulo }}</span>
-        </li>
-      }
-    </ul>
+      <ul class="cartoes" aria-label="Participações por papel">
+        @for (c of cartoes(); track c.rotulo) {
+          <li class="card">
+            <span class="cartoes__valor">{{ c.total }}</span>
+            <span class="muted">{{ c.rotulo }}</span>
+          </li>
+        }
+      </ul>
 
-    <section class="card">
-      <div class="secao__topo">
-        <h2>TCCs em que participa</h2>
-        <ul class="status-contagem" aria-label="TCCs por status">
-          @for (s of porStatus(); track s.status) {
-            <li [class]="'badge badge--' + s.status">{{ s.rotulo }}: {{ s.total }}</li>
-          }
-        </ul>
-      </div>
+      <section class="card">
+        <div class="secao__topo">
+          <h2>TCCs em que participa</h2>
+          <ul class="status-contagem" aria-label="TCCs por status">
+            @for (s of porStatus(); track s.status) {
+              <li [class]="'badge badge--' + s.status">{{ s.rotulo }}: {{ s.total }}</li>
+            }
+          </ul>
+        </div>
 
-      @if (participacoes().length) {
-        <ul class="trabalhos">
-          @for (part of participacoes(); track part.tcc.id) {
-            <li>
-              <div class="trabalhos__info">
-                <a [routerLink]="['/tccs', part.tcc.id]" class="trabalhos__titulo">{{ part.tcc.titulo }}</a>
-                <small class="muted">Aluno(a): {{ nomeAluno(part.tcc.aluno) }}</small>
-                <ul class="papeis" aria-label="Papéis">
-                  @for (papel of part.papeis; track papel) {
-                    <li>{{ rotuloDoPapel(papel) }}</li>
-                  }
-                </ul>
-              </div>
-              <span [class]="'badge badge--' + part.tcc.status">{{ part.tcc.status_display }}</span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="muted">Este professor ainda não participa de nenhum TCC.</p>
-      }
-    </section>
-  } @else {
-    <app-page-header rotulo="Professor(a)" titulo="Professor não encontrado" />
-    <section class="card nao-encontrado">
-      <p>Não existe professor cadastrado com o identificador “{{ id() }}”.</p>
-      <a class="btn btn--primary" routerLink="/professores">Voltar para professores</a>
-    </section>
-  }
+        @if (participacoes().length) {
+          <ul class="trabalhos">
+            @for (part of participacoes(); track part.tcc.id) {
+              <li>
+                <div class="trabalhos__info">
+                  <a [routerLink]="['/tccs', part.tcc.id]" class="trabalhos__titulo">{{
+                    part.tcc.titulo
+                  }}</a>
+                  <small class="muted">Aluno(a): {{ nomeAluno(part.tcc.aluno) }}</small>
+                  <ul class="papeis" aria-label="Papéis">
+                    @for (papel of part.papeis; track papel) {
+                      <li>{{ rotuloDoPapel(papel) }}</li>
+                    }
+                  </ul>
+                </div>
+                <span [class]="'badge badge--' + part.tcc.status">{{
+                  part.tcc.status_display
+                }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Este professor ainda não participa de nenhum TCC.</p>
+        }
+      </section>
+    } @else {
+      <app-page-header rotulo="Professor(a)" titulo="Professor não encontrado" />
+      <section class="card nao-encontrado">
+        <p>Não existe professor cadastrado com o identificador “{{ id() }}”.</p>
+        <a class="btn btn--primary" routerLink="/professores">Voltar para professores</a>
+      </section>
+    }
   </div>
 </app-estado-lista>

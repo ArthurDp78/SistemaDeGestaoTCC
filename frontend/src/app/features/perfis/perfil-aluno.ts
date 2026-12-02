@@ -7,6 +7,7 @@ import { ReferenciasService, Referencias, indexar } from '../../core/services/re
 import { TccService } from '../../core/services/tcc.service';
 import { Avatar } from '../../shared/avatar/avatar';
 import { EstadoLista } from '../../shared/estado-lista/estado-lista';
+import { LinhaStatus } from '../../shared/linha-status/linha-status';
 import { Migalha, Migalhas } from '../../shared/migalhas/migalhas';
 import { PageHeader } from '../../shared/page-header/page-header';
 import { idDaRota, tccsDoAluno } from './perfis';
@@ -14,7 +15,7 @@ import { idDaRota, tccsDoAluno } from './perfis';
 /** Perfil do aluno: matrícula, curso e os TCCs de sua autoria. */
 @Component({
   selector: 'app-perfil-aluno',
-  imports: [RouterLink, Avatar, EstadoLista, Migalhas, PageHeader],
+  imports: [RouterLink, Avatar, EstadoLista, LinhaStatus, Migalhas, PageHeader],
   templateUrl: './perfil-aluno.html',
   styleUrl: './perfis.scss',
 })

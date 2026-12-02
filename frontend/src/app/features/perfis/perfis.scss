@@ -146,3 +146,77 @@ h2 {
     align-items: flex-start;
   }
 }
+.ficha {
+  align-items: start;
+}
+.ficha dt,
+.numerica {
+  font-family: var(--font-mono);
+}
+.ficha dd {
+  overflow-wrap: anywhere;
+}
+.cartoes {
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.cartoes .card {
+  border: 0;
+}
+.cartoes .muted {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.papeis li {
+  border-radius: 0;
+  background: var(--surface);
+}
+.trabalhos__titulo {
+  font-family: var(--font-display);
+}
+.trabalho-aluno {
+  max-width: 860px;
+}
+.trabalho-aluno .trabalhos__titulo {
+  font-size: clamp(20px, 2.5vw, 28px);
+  line-height: 1.1;
+}
+.perfil-aluno {
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  align-items: start;
+
+  > app-page-header,
+  > .nao-encontrado {
+    grid-column: 1 / -1;
+  }
+}
+.trabalho-aluno {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.trabalhos > .ficha-trabalho {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--text);
+}
+.ficha-trabalho__titulo,
+.ficha-trabalho__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+.ficha-trabalho__rodape {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+@media (max-width: 720px) {
+  .perfil-aluno {
+    grid-template-columns: 1fr;
+  }
+}
