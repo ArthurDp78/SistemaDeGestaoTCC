@@ -200,3 +200,45 @@ dd {
     background: var(--surface-2);
   }
 }
+
+/* ---------- Impressão da ficha ---------- */
+.so-impressao {
+  display: none;
+}
+
+@media print {
+  .so-impressao {
+    display: block;
+  }
+
+  .grade {
+    grid-template-columns: 1fr;
+  }
+
+  // Quadro de upload, pré-visualização do PDF e controles de status não vão para o papel.
+  .arquivo,
+  .previa,
+  .alterar-status,
+  app-linha-status {
+    display: none;
+  }
+
+  .principal,
+  .card {
+    padding: 0 0 12px;
+    border: 0;
+    break-inside: avoid;
+  }
+
+  .resumo {
+    max-width: none;
+  }
+
+  .rodape-impressao {
+    margin-top: 24px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+}

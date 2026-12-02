@@ -16,11 +16,22 @@ import { PageHeader } from '../../../shared/page-header/page-header';
 import { validarPdf } from '../formulario/tcc-formulario';
 import { StatusEditor } from '../status-editor/status-editor';
 
+/** Data e hora no formato brasileiro, usada no rodapé da ficha impressa. */
+export function formatarDataImpressao(data: Date): string {
+  const dois = (n: number) => String(n).padStart(2, '0');
+  return (
+    `${dois(data.getDate())}/${dois(data.getMonth() + 1)}/${data.getFullYear()} ` +
+    `às ${dois(data.getHours())}:${dois(data.getMinutes())}`
+  );
+}
+
 @Component({
   selector: 'app-tcc-detalhe',
   imports: [RouterLink, Avatar, EstadoLista, LinhaStatus, Migalhas, PageHeader, StatusEditor],
   templateUrl: './tcc-detalhe.html',
   styleUrl: './tcc-detalhe.scss',
+  // Atualiza a data também quando a impressão é aberta pelo Ctrl+P.
+  host: { '(window:beforeprint)': 'marcarImpressao()' },
 })
 export class TccDetalhe {
   private readonly tccService = inject(TccService);
@@ -109,9 +120,21 @@ export class TccDetalhe {
       .map((i) => ({ papel: i.papel, nome: this.nomeProfessor(i.id) }));
   });
 
+  /** Momento da impressão, exibido no rodapé visível só no papel. */
+  protected readonly dataImpressao = signal(formatarDataImpressao(new Date()));
+
   constructor() {
     effect(() => this.carregar(this.id()));
     inject(DestroyRef).onDestroy(() => this.fecharPrevia());
+  }
+
+  protected marcarImpressao(): void {
+    this.dataImpressao.set(formatarDataImpressao(new Date()));
+  }
+
+  protected imprimir(): void {
+    this.marcarImpressao();
+    window.print();
   }
 
   private carregar(id: string): void {
