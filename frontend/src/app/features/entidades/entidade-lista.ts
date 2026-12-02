@@ -83,7 +83,9 @@ export class EntidadeLista {
 
   protected readonly pagina = signal(1);
   protected readonly tamanhoPagina = 15;
-  protected readonly visiveis = computed(() => paginar(this.linhas(), this.pagina(), this.tamanhoPagina));
+  protected readonly visiveis = computed(() =>
+    paginar(this.linhas(), this.pagina(), this.tamanhoPagina),
+  );
 
   /** Diálogo de cadastro: `undefined` = fechado, `null` = novo, item = edição. */
   protected readonly emEdicao = signal<Item | null | undefined>(undefined);
@@ -176,7 +178,7 @@ export class EntidadeLista {
       });
   }
 
-  private recarregar(): void {
+  protected recarregar(): void {
     this.referencias.invalidar();
     this.versao.update((v) => v + 1);
   }

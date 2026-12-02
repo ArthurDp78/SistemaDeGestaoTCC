@@ -90,9 +90,8 @@ export function montarPayload(
             }
             @if (invalido(c.campo)) {
               <span class="error">
-                {{ c.tipo === 'texto' ? 'Informe o campo' : 'Selecione uma opção' }}{{
-                  c.maximo ? ' (até ' + c.maximo + ' caracteres)' : ''
-                }}.
+                {{ c.tipo === 'texto' ? 'Informe o campo' : 'Selecione uma opção'
+                }}{{ c.maximo ? ' (até ' + c.maximo + ' caracteres)' : '' }}.
               </span>
             }
           </div>
@@ -120,8 +119,13 @@ export function montarPayload(
       background: var(--surface);
       color: var(--text);
     }
+    h2 {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--text);
+      font-size: 22px;
+    }
     dialog::backdrop {
-      background: rgb(10 14 30 / 55%);
+      background: rgb(17 18 20 / 45%);
     }
     form {
       display: grid;
